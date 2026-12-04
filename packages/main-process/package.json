@@ -62,7 +62,7 @@
   "devDependencies": {
     "@jest/globals": "^30.5.2",
     "@types/node": "^24.19.2",
-    "electron": "45.4.1",
+    "electron": "45.6.1",
     "jest": "^30.5.2",
     "ts-jest": "^29.4.15"
   },
