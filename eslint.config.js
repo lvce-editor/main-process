@@ -5,6 +5,26 @@ export default defineConfig([
   ...config.default,
   ...config.recommendedNode,
   {
+    // The main process owns the transport bridge for Electron and Node child processes.
+    files: ['packages/main-process/package.json'],
+    rules: {
+      'virtual-dom/no-restricted-dependencies': ['error', { restrictions: { '@lvce-editor/ipc': '^16.14.1', '@lvce-editor/json-rpc': '^8.9.2' } }],
+    },
+  },
+  {
+    files: [
+      'packages/main-process/src/parts/Callback/Callback.ts',
+      'packages/main-process/src/parts/IpcChildModule/IpcChildModule.ts',
+      'packages/main-process/src/parts/IpcParentModule/IpcParentModule.ts',
+      'packages/main-process/src/parts/IpcParentWithElectronUtilityProcess/IpcParentWithElectronUtilityProcess.ts',
+      'packages/main-process/src/parts/IpcParentWithNodeForkedProcess/IpcParentWithNodeForkedProcess.ts',
+      'packages/main-process/src/parts/JsonRpc/JsonRpc.ts',
+    ],
+    rules: {
+      'rpc/no-low-level-rpc-packages': ['error', { allow: ['@lvce-editor/ipc', '@lvce-editor/json-rpc'] }],
+    },
+  },
+  {
     rules: {
       // TODO
       '@typescript-eslint/explicit-function-return-type': 'off',
