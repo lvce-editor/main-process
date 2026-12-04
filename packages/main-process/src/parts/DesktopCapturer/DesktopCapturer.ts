@@ -3,7 +3,9 @@ import * as Assert from '../Assert/Assert.ts'
 import * as SerializeDesktopCapturerSources from '../SerializeDesktopCapturerSources/SerializeDesktopCapturerSources.ts'
 import { VError } from '../VError/VError.ts'
 
-export const getSources = async (options: any): Promise<any> => {
+export const getSources = async (
+  options: Parameters<typeof desktopCapturer.getSources>[0],
+): Promise<ReturnType<typeof SerializeDesktopCapturerSources.serializeDeskopCapturerSources>> => {
   try {
     Assert.object(options)
     const sources = await desktopCapturer.getSources(options)

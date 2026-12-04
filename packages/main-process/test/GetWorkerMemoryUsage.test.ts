@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
 
 let attached = false
-let mockWindow: any
+let mockWindow: unknown
 let runtimeNames = new Map<string, string>()
 
 const debuggerApi = {
@@ -12,7 +12,7 @@ const debuggerApi = {
     attached = false
   }),
   isAttached: jest.fn(() => attached),
-  sendCommand: jest.fn(async (method: string, parameters?: any, sessionId?: string) => {
+  sendCommand: jest.fn(async (method: string, parameters?: Readonly<Record<string, unknown>>, sessionId?: string) => {
     switch (method) {
       case 'Page.getFrameTree':
         return { frameTree: { frame: { id: 'frame-1' } } }
@@ -21,7 +21,7 @@ const debuggerApi = {
       case 'Runtime.getHeapUsage':
         return { totalSize: 2048, usedSize: 1234 }
       case 'Target.attachToTarget':
-        return { sessionId: `${parameters.targetId}-session` }
+        return { sessionId: `${parameters?.targetId}-session` }
       case 'Target.detachFromTarget':
         return {}
       case 'Target.getTargets':

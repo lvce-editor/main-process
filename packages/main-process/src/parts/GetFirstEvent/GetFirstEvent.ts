@@ -1,7 +1,5 @@
-import * as Promises from '../Promises/Promises.ts'
-
 export const getFirstEvent = async (eventEmitter, eventMap) => {
-  const { promise, resolve } = Promises.withResolvers()
+  const { promise, resolve } = Promise.withResolvers<{ readonly event: unknown; readonly type: unknown }>()
   const listenerMap = Object.create(null)
   const cleanup = (value) => {
     for (const event of Object.keys(eventMap)) {
@@ -19,7 +17,6 @@ export const getFirstEvent = async (eventEmitter, eventMap) => {
     eventEmitter.on(event, listener)
     listenerMap[event] = listener
   }
-  // @ts-ignore
   const { event, type } = await promise
   return { event, type }
 }

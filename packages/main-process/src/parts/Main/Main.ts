@@ -1,4 +1,3 @@
-// @ts-ignore
 performance.mark('code/start')
 import * as App from '../App/App.ts'
 import * as AppPaths from '../AppPaths/AppPaths.ts'

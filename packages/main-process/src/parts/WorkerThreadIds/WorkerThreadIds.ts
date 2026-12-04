@@ -29,7 +29,7 @@ export const get = async (
   recording = true
   const debuggerApi = webContents.debugger
   let started = false
-  let onMessage: ((event: Electron.Event, method: string, params: any) => void) | undefined
+  let onMessage: ((event: Electron.Event, method: string, params: { readonly value?: unknown }) => void) | undefined
   try {
     const { frameTree } = await debuggerApi.sendCommand('Page.getFrameTree')
     const pid = webContents.getOSProcessId()
@@ -39,9 +39,9 @@ export const get = async (
       if (method !== 'Tracing.dataCollected') return
       for (const event of params.value as readonly TraceEvent[]) {
         const data = event.args?.data
-        if (event.name !== 'TracingSessionIdForWorker' || event.pid !== pid || !data || data.frame !== frameTree.frame.id) continue
+        if (!data || event.name !== 'TracingSessionIdForWorker' || event.pid !== pid || data.frame !== frameTree.frame.id) continue
         const { workerId, workerThreadId } = data
-        if (workerId && targets.has(workerId) && typeof workerThreadId === 'number' && Number.isSafeInteger(workerThreadId) && workerThreadId > 0)
+        if (workerId && typeof workerThreadId === 'number' && targets.has(workerId) && Number.isSafeInteger(workerThreadId) && workerThreadId > 0)
           result.set(workerId, { pid, tid: workerThreadId })
       }
     }

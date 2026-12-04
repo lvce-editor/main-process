@@ -1,6 +1,6 @@
 import { beforeEach, expect, jest, test } from '@jest/globals'
 
-let mockWindow: any = undefined
+let mockWindow: ({ readonly id: number } & Readonly<Record<string, unknown>>) | undefined
 const hasPackageChanged = jest.fn(() => false)
 const restart = jest.fn()
 
@@ -28,15 +28,13 @@ beforeEach(() => {
   jest.resetAllMocks()
   mockWindow = undefined
   hasPackageChanged.mockReturnValue(false)
-  // @ts-expect-error
-  electron.BrowserWindow.fromId.mockImplementation((windowId: number) => {
+  jest.mocked(electron.BrowserWindow.fromId).mockImplementation((windowId: number) => {
     if (!mockWindow || mockWindow.id !== windowId) {
-      return undefined
+      return null
     }
-    return mockWindow
+    return mockWindow as unknown as Electron.BrowserWindow
   })
-  // @ts-expect-error
-  electron.BrowserWindow.getFocusedWindow.mockImplementation(() => undefined)
+  jest.mocked(electron.BrowserWindow.getFocusedWindow).mockReturnValue(null)
 })
 
 test('reloads the current window when its installed build is unchanged', () => {
@@ -109,20 +107,20 @@ test('executeWindowFunction - toggleDevtools - closes when already open', () => 
 })
 
 test('executeWindowFunction - toggleDevtools - opens and closes from focused devtools shortcut', () => {
-  let devtoolsClosedListener: any = undefined
-  let devtoolsBeforeInputListener: any = undefined
-  let devtoolsDestroyedListener: any = undefined
+  let devtoolsClosedListener: (() => void) | undefined
+  let devtoolsBeforeInputListener: ((event: object, input: Readonly<Record<string, unknown>>) => void) | undefined
+  let devtoolsDestroyedListener: (() => void) | undefined
 
   const devtoolsWebContents = {
     off: jest.fn(),
-    on: jest.fn((event: string, listener: any) => {
+    on: jest.fn((event: string, listener: unknown) => {
       if (event === 'before-input-event') {
-        devtoolsBeforeInputListener = listener
+        devtoolsBeforeInputListener = listener as NonNullable<typeof devtoolsBeforeInputListener>
       }
     }),
-    once: jest.fn((event: string, listener: any) => {
+    once: jest.fn((event: string, listener: unknown) => {
       if (event === 'destroyed') {
-        devtoolsDestroyedListener = listener
+        devtoolsDestroyedListener = listener as () => void
       }
     }),
   }
@@ -130,9 +128,9 @@ test('executeWindowFunction - toggleDevtools - opens and closes from focused dev
     closeDevTools: jest.fn(),
     devToolsWebContents: devtoolsWebContents,
     isDevToolsOpened: jest.fn(() => false),
-    once: jest.fn((event: string, listener: any) => {
+    once: jest.fn((event: string, listener: unknown) => {
       if (event === 'devtools-closed') {
-        devtoolsClosedListener = listener
+        devtoolsClosedListener = listener as () => void
       }
     }),
     openDevTools: jest.fn(),
@@ -157,7 +155,7 @@ test('executeWindowFunction - toggleDevtools - opens and closes from focused dev
     preventDefault: jest.fn(),
   }
 
-  devtoolsBeforeInputListener(event, {
+  devtoolsBeforeInputListener!(event, {
     code: 'KeyI',
     control: true,
     key: 'I',
@@ -169,7 +167,7 @@ test('executeWindowFunction - toggleDevtools - opens and closes from focused dev
   expect(event.preventDefault).toHaveBeenCalledTimes(1)
   expect(pageWebContents.closeDevTools).toHaveBeenCalledTimes(1)
 
-  devtoolsClosedListener()
+  devtoolsClosedListener!()
 
   expect(devtoolsWebContents.off).toHaveBeenCalledTimes(1)
   expect(devtoolsWebContents.off).toHaveBeenCalledWith('before-input-event', devtoolsBeforeInputListener)
@@ -200,25 +198,25 @@ test('executeWindowFunction - toggleDevtools - does not add duplicate devtools l
 })
 
 test('executeWindowFunction - toggleDevtools - waits for devtools-opened when devtools webcontents are not ready yet', () => {
-  let devtoolsOpenedListener: any = undefined
-  let devtoolsBeforeInputListener: any = undefined
+  let devtoolsOpenedListener: (() => void) | undefined
+  let devtoolsBeforeInputListener: ((event: object, input: Readonly<Record<string, unknown>>) => void) | undefined
 
   const devtoolsWebContents = {
     off: jest.fn(),
-    on: jest.fn((event: string, listener: any) => {
+    on: jest.fn((event: string, listener: unknown) => {
       if (event === 'before-input-event') {
-        devtoolsBeforeInputListener = listener
+        devtoolsBeforeInputListener = listener as NonNullable<typeof devtoolsBeforeInputListener>
       }
     }),
     once: jest.fn(),
   }
-  const pageWebContents: any = {
+  const pageWebContents = {
     closeDevTools: jest.fn(),
-    devToolsWebContents: undefined,
+    devToolsWebContents: undefined as typeof devtoolsWebContents | undefined,
     isDevToolsOpened: jest.fn(() => false),
-    once: jest.fn((event: string, listener: any) => {
+    once: jest.fn((event: string, listener: unknown) => {
       if (event === 'devtools-opened') {
-        devtoolsOpenedListener = listener
+        devtoolsOpenedListener = listener as () => void
       }
     }),
     openDevTools: jest.fn(),
@@ -234,7 +232,7 @@ test('executeWindowFunction - toggleDevtools - waits for devtools-opened when de
   expect(devtoolsOpenedListener).toEqual(expect.any(Function))
 
   pageWebContents.devToolsWebContents = devtoolsWebContents
-  devtoolsOpenedListener()
+  devtoolsOpenedListener!()
 
   expect(devtoolsWebContents.on).toHaveBeenCalledWith('before-input-event', expect.any(Function))
 
@@ -242,7 +240,7 @@ test('executeWindowFunction - toggleDevtools - waits for devtools-opened when de
     preventDefault: jest.fn(),
   }
 
-  devtoolsBeforeInputListener(event, {
+  devtoolsBeforeInputListener!(event, {
     code: 'KeyI',
     control: true,
     key: 'I',

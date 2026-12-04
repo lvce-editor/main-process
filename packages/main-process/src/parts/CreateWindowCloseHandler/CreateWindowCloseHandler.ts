@@ -48,14 +48,19 @@ const runCloseCallback = async (callback: () => Promise<void>): Promise<void> =>
   }
 }
 
-export const createWindowCloseHandler = (
+type CloseHandlerArguments = [
   window: ClosableWindow,
   rpc: RendererRpc,
   onError: (error: unknown) => void,
-  dispose: () => void = (): void => {},
-  onClose: () => Promise<void> = async (): Promise<void> => {},
-  { isRendererAvailable = (): boolean => true, onCloseCancelled = (): void => {} }: CloseOptions = {},
+  dispose?: () => void,
+  onClose?: () => Promise<void>,
+  options?: CloseOptions,
+]
+
+export const createWindowCloseHandler = (
+  ...[window, rpc, onError, dispose = (): void => {}, onClose = async (): Promise<void> => {}, options = {}]: CloseHandlerArguments
 ): ((event: CloseEvent) => void) => {
+  const { isRendererAvailable = (): boolean => true, onCloseCancelled = (): void => {} } = options
   let closePending = false
 
   const handleWindowClose = (event: CloseEvent): void => {

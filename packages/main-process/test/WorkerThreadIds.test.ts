@@ -3,13 +3,13 @@ import { EventEmitter } from 'node:events'
 import { get } from '../src/parts/WorkerThreadIds/WorkerThreadIds.ts'
 
 const fixture = () => {
-  const debuggerApi = new EventEmitter() as EventEmitter & { sendCommand: ReturnType<typeof jest.fn<(...args: any[]) => Promise<any>>> }
+  const debuggerApi = new EventEmitter() as EventEmitter & { sendCommand: ReturnType<typeof jest.fn<(...args: unknown[]) => Promise<unknown>>> }
   const event = (workerId: string, frame = 'frame', pid = 100) => ({
     args: { data: { frame, workerId, workerThreadId: 123 } },
     name: 'TracingSessionIdForWorker',
     pid,
   })
-  debuggerApi.sendCommand = jest.fn<(...args: any[]) => Promise<any>>(async (method) => {
+  debuggerApi.sendCommand = jest.fn<(...args: unknown[]) => Promise<unknown>>(async (method) => {
     switch (method) {
       case 'Page.getFrameTree':
         return { frameTree: { frame: { id: 'frame' } } }
@@ -22,7 +22,7 @@ const fixture = () => {
       case 'Tracing.start':
         return {}
       default:
-        throw new Error(method)
+        throw new Error(String(method))
     }
   })
   const webContents = { debugger: debuggerApi, getOSProcessId: () => 100 } as unknown as Electron.WebContents

@@ -1,4 +1,3 @@
-// @ts-ignore
 import { parse } from '@lvce-editor/jsonc-parser'
 import { readFileSync } from 'node:fs'
 import * as Platform from '../Platform/Platform.ts'

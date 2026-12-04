@@ -13,7 +13,7 @@ const execute = (method, ...params) => {
   return fn(...params)
 }
 
-const logError = (error, prettyError) => {
+const logError = (_error: unknown, prettyError?: Parameters<typeof PrintPrettyError.printPrettyError>[0]): void => {
   PrintPrettyError.printPrettyError(prettyError, '[main-process] ')
 }
 
@@ -29,7 +29,6 @@ export const handleMessage = (event) => {
     execute,
     Callback.resolve,
     PrettyError.prepare,
-    // @ts-ignore
     logError,
     RequiresSocket.requiresSocket,
   )

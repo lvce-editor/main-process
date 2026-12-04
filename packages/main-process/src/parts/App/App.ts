@@ -71,7 +71,7 @@ export const hydrate = async (argv: readonly string[]) => {
   const hasTimedExit = TimedExit.schedule(parsedCliArgs)
 
   // TODO tree shake out the .env.DEV check: reading from env variables is expensive
-  if (process.stdout.isTTY && !parsedCliArgs.wait && !hasTimedExit && !isPromptMode && !StartupCpuProfile.isEnabled() && !process.env.DEV) {
+  if (!hasTimedExit && !isPromptMode && !parsedCliArgs.wait && !process.env.DEV && process.stdout.isTTY && !StartupCpuProfile.isEnabled()) {
     spawn(Process.execPath, argv.slice(1), {
       detached: true,
       stdio: 'ignore',

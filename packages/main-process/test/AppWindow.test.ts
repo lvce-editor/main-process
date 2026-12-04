@@ -8,20 +8,11 @@ beforeEach(() => {
 
 jest.unstable_mockModule('electron', () => {
   const BrowserWindow = class extends EventEmitter {
-    constructor() {
-      super()
-      // @ts-ignore
-      this.webContents = {
-        id: 1,
-      }
-    }
+    readonly webContents = { id: 1 }
+    loadURL = jest.fn()
+    setAutoHideMenuBar = jest.fn()
+    setMenuBarVisibility = jest.fn()
   }
-  // @ts-ignore
-  BrowserWindow.prototype.loadURL = jest.fn()
-  // @ts-ignore
-  BrowserWindow.prototype.setMenuBarVisibility = jest.fn()
-  // @ts-ignore
-  BrowserWindow.prototype.setAutoHideMenuBar = jest.fn()
   return {
     app: {},
     BrowserWindow,

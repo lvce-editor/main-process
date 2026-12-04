@@ -23,7 +23,7 @@ export const connect = async (url: string) => {
     )
   })
   let nextId = 0
-  const pending = new Map<number, { resolve: (value: any) => void; reject: (error: Error) => void }>()
+  const pending = new Map<number, { resolve: (value: unknown) => void; reject: (error: Error) => void }>()
   const fail = (error: Error) => {
     for (const request of pending.values()) {
       request.reject(error)
@@ -42,9 +42,9 @@ export const connect = async (url: string) => {
   })
   return {
     close: () => socket.close(),
-    invoke: async (method: string): Promise<any> => {
+    invoke: async <Result = unknown>(method: string): Promise<Result> => {
       const id = ++nextId
-      const result = Promise.withResolvers<any>()
+      const result = Promise.withResolvers<unknown>()
       const timer = setTimeout(() => {
         pending.delete(id)
         result.reject(new Error(`Inspector command timed out: ${method}`))
@@ -52,7 +52,7 @@ export const connect = async (url: string) => {
       pending.set(id, result)
       socket.send(JSON.stringify({ id, method }))
       try {
-        return await result.promise
+        return (await result.promise) as Result
       } finally {
         clearTimeout(timer)
       }

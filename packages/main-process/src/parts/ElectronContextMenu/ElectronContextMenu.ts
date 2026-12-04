@@ -1,10 +1,16 @@
+import type { MenuItemConstructorOptions } from 'electron'
 import { BrowserWindow, Menu } from 'electron'
 import * as Assert from '../Assert/Assert.ts'
 import * as ElectronWebContentsViewState from '../ElectronWebContentsViewState/ElectronWebContentsViewState.ts'
 import * as GetElectronContextMenuCallbacks from '../GetElectronContextMenuCallbacks/GetElectronContextMenuCallbacks.ts'
 import * as GetElectronMenuItems from '../GetElectronMenuItems/GetElectronMenuItems.ts'
 
-export const openContextMenu = async (menuItems: readonly any[], x: number, y: number, browserViewId?: number): Promise<any> => {
+export const openContextMenu = async (
+  menuItems: readonly MenuItemConstructorOptions[],
+  x: number,
+  y: number,
+  browserViewId?: number,
+): Promise<{ readonly data: string; readonly type: 'click' } | { readonly data: undefined; readonly type: 'close' }> => {
   Assert.array(menuItems)
   Assert.number(x)
   Assert.number(y)
@@ -27,19 +33,11 @@ export const openContextMenu = async (menuItems: readonly any[], x: number, y: n
     y,
   })
   const event = await promise
-  // @ts-ignore
   if (event.type === 'click') {
     return {
-      // @ts-ignore
       data: event.data.label,
       type: 'click',
     }
   }
-  // @ts-ignore
-  if (event.type === 'close') {
-    return {
-      data: undefined,
-      type: 'close',
-    }
-  }
+  return { data: undefined, type: 'close' }
 }

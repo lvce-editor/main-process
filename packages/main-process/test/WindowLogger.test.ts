@@ -7,7 +7,6 @@ test('getLogFileName', () => {
 
 test('formatMessage', () => {
   const message = formatMessage({
-    frame: undefined as any,
     level: 'error',
     lineNumber: 42,
     message: 'Something went wrong',
@@ -26,7 +25,6 @@ test('formatMessage', () => {
 
 test('formatMessage - no source', () => {
   const message = formatMessage({
-    frame: undefined as any,
     level: 'info',
     lineNumber: 0,
     message: 'Ready',
@@ -45,7 +43,6 @@ test('formatMessage - no source', () => {
 
 test('formatMessage - preserves a multi-line message in one NDJSON record', () => {
   const message = formatMessage({
-    frame: undefined as any,
     level: 'warning',
     lineNumber: 7,
     message: 'First line\nSecond line',
@@ -57,9 +54,9 @@ test('formatMessage - preserves a multi-line message in one NDJSON record', () =
 })
 
 test('addListener', () => {
-  const listeners: Record<string, (event: any) => void> = Object.create(null)
+  const listeners: Record<string, (event: unknown) => void> = Object.create(null)
   const webContents = {
-    on: jest.fn((event: string, listener: (event: any) => void) => {
+    on: jest.fn((event: string, listener: (event: unknown) => void) => {
       listeners[event] = listener
     }),
   }
@@ -68,7 +65,7 @@ test('addListener', () => {
     log: jest.fn(),
   }
 
-  addListener(42, webContents as any, logger)
+  addListener(42, webContents as unknown as Parameters<typeof addListener>[1], logger)
   listeners['console-message']({
     frame: undefined,
     level: 'warning',

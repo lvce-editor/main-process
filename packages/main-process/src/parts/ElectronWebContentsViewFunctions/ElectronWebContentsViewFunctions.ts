@@ -47,15 +47,6 @@ export const setIframeSrcFallback = async (view, code, message, iframeSrc) => {
   })
 }
 
-// @ts-ignore
-const getTitle = (webContents: WebContents) => {
-  const title = webContents.getTitle()
-  if (title) {
-    return title
-  }
-  return webContents.getURL()
-}
-
 export const setIframeSrc = async (view: BrowserView, iframeSrc: string) => {
   try {
     Assert.object(view)
@@ -65,8 +56,7 @@ export const setIframeSrc = async (view: BrowserView, iframeSrc: string) => {
     await webContents.loadURL(iframeSrc)
   } catch (error) {
     const betterError = new VError(error, `Failed to set iframe src`)
-    // @ts-ignore
-    betterError.dontPrint = true
+    Object.assign(betterError, { dontPrint: true })
     throw betterError
   }
 }
@@ -215,8 +205,8 @@ export const reload = async (view: BrowserView) => {
   try {
     await webContents.loadURL(failedNavigationUrl)
   } catch (error) {
-    // @ts-ignore
-    await setIframeSrcFallback(view, error.code, error.message, failedNavigationUrl)
+    const navigationError = error as Error & { readonly code: string }
+    await setIframeSrcFallback(view, navigationError.code, navigationError.message, failedNavigationUrl)
   }
 }
 
@@ -255,8 +245,7 @@ export const show = (id) => {
 }
 
 export const addToWindow = (browserWindowId, browserViewId) => {
-  const state = ElectronWebContentsViewState.get(browserViewId)
-  const { view } = state
+  const { view } = ElectronWebContentsViewState.get(browserViewId)!
   const browserWindow = BrowserWindow.fromId(browserWindowId)
   if (!browserWindow) {
     return
@@ -278,11 +267,11 @@ export const hide = (id) => {
 }
 
 /**
- *
- * @param {Electron.BrowserView} view
- * @param {number} x
- * @param {number} y
- */
+
+@param {Electron.BrowserView} view
+@param {number} x
+@param {number} y
+*/
 export const inspectElement = (view, x, y) => {
   Assert.number(x)
   Assert.number(y)
@@ -291,10 +280,10 @@ export const inspectElement = (view, x, y) => {
 }
 
 /**
- *
- * @param {Electron.BrowserView} view
- * @param {string} backgroundColor
- */
+
+@param {Electron.BrowserView} view
+@param {string} backgroundColor
+*/
 export const setBackgroundColor = (view, backgroundColor) => {
   view.setBackgroundColor(backgroundColor)
 }
@@ -306,11 +295,11 @@ export const setAudioMuted = (view: BrowserView, muted: boolean) => {
 }
 
 /**
- *
- * @param {Electron.BrowserView} view
- * @param {number} x
- * @param {number} y
- */
+
+@param {Electron.BrowserView} view
+@param {number} x
+@param {number} y
+*/
 export const copyImageAt = (view, x, y) => {
   Assert.number(x)
   Assert.number(y)
@@ -325,8 +314,8 @@ export const setFallThroughKeyBindings = (_view: BrowserView, fallthroughKeyBind
 // TODO maybe move some of these to webContentFunctions
 
 /**
- * @param {Electron.BrowserView} view
- */
+@param {Electron.BrowserView} view
+*/
 export const getStats = (view: BrowserView, includeMemory = false) => {
   const { webContents } = view
   const canGoBack = webContents.navigationHistory.canGoBack()

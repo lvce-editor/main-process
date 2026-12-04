@@ -1,8 +1,10 @@
+import type { Rpc } from '@lvce-editor/rpc'
+import type { MessagePortMain } from 'electron'
 import * as ConnectIpcElectronUtilityProcess from '../ConnectIpcElectronUtilityProcess/ConnectIpcElectronUtilityProcess.ts'
 import * as ConnectIpcNodeWorker from '../ConnectIpcNodeWorker/ConnectIpcNodeWorker.ts'
 import * as IpcParentType from '../IpcParentType/IpcParentType.ts'
 
-const getModule = (method: number): any => {
+const getModule = (method: number): typeof ConnectIpcNodeWorker.connectIpc => {
   switch (method) {
     case IpcParentType.ElectronUtilityProcess:
       return ConnectIpcElectronUtilityProcess.connectIpc
@@ -13,7 +15,7 @@ const getModule = (method: number): any => {
   }
 }
 
-export const connectIpc = async (method, rpc, browserWindowPort, ipcId): Promise<any> => {
+export const connectIpc = async (method: number, rpc: Rpc, browserWindowPort: MessagePortMain, ipcId: number): Promise<void> => {
   const connectIpc = getModule(method)
   return connectIpc(rpc, browserWindowPort, ipcId)
 }

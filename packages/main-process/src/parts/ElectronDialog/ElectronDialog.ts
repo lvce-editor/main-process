@@ -24,7 +24,7 @@ export const showOpenDialog = async (title, properties) => {
   return pathToFileURL(result.filePaths[0]).href
 }
 
-export const showSaveDialog = async (title: string, properties: any[]): Promise<SaveDialogResult> => {
+export const showSaveDialog = async (title: string, properties: NonNullable<Electron.SaveDialogOptions['properties']>): Promise<SaveDialogResult> => {
   Assert.string(title)
   Assert.array(properties)
   const focusedWindow = ElectronWindow.getFocusedWindow()
@@ -45,10 +45,10 @@ export const showSaveDialog = async (title: string, properties: any[]): Promise<
 }
 
 /**
- *
- * @param {{message:string, buttons:string[], type:'error'|'info'|'question'|'none'|'warning', detail?:string, title?:string, windowId?:number, productName?:string, defaultId?:number  }} options
- * @returns
- */
+
+@param {{message:string, buttons:string[], type:'error'|'info'|'question'|'none'|'warning', detail?:string, title?:string, windowId?:number, productName?:string, defaultId?:number  }} options
+@returns
+*/
 export const showMessageBox = async ({
   buttons,
   defaultId,
@@ -66,9 +66,7 @@ export const showMessageBox = async ({
     Logger.info(`[main-process] cannot show dialog message because there is no window with id ${windowId}`)
     return
   }
-  // @ts-ignore
   if (message.message) {
-    // @ts-ignore
     message = message.message
   }
   const result = await Electron.dialog.showMessageBox(window, {
@@ -79,8 +77,7 @@ export const showMessageBox = async ({
     message,
     noLink: true,
     title: title || productName,
-    // @ts-ignore
-    type,
+    type: type as Electron.MessageBoxOptions['type'],
   })
   const selectedButtonIndex = result.response
   return selectedButtonIndex

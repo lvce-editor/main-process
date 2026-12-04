@@ -36,7 +36,7 @@ const getFaviconData = async (fetcher, favicon: string, signal: AbortSignal): Pr
     }
     const contentType = response.headers.get('content-type') || 'image/x-icon'
     const mimeType = contentType.split(';', 1)[0].trim()
-    if (!mimeType.startsWith('image/') && mimeType !== 'application/octet-stream') {
+    if (mimeType !== 'application/octet-stream' && !mimeType.startsWith('image/')) {
       return undefined
     }
     return { bytes, mimeType, url: favicon }
@@ -95,7 +95,12 @@ export const resolveNetworkFavicon = async (favicons: readonly string[]): Promis
   return networkFavicon ? [networkFavicon] : []
 }
 
-export const handler = async (_event, favicons: readonly string[], _webContentsId, webContents): Promise<any> => {
+export const handler = async (
+  _event,
+  favicons: readonly string[],
+  _webContentsId,
+  webContents,
+): Promise<{ messages: readonly (readonly unknown[])[]; result: undefined }> => {
   const pageUrl = webContents.getURL()
   if (favicons.length > 0) {
     ElectronBrowserViewFaviconState.set(webContents, pageUrl)

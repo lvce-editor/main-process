@@ -1,16 +1,19 @@
 import { expect, jest, test } from '@jest/globals'
 
-const getSession = jest.fn<() => any>()
+const getSession = jest.fn<() => unknown>()
 
 jest.unstable_mockModule('../src/parts/ElectronSessionForBrowserView/ElectronSessionForBrowserView.ts', () => ({ getSession }))
 
 const ElectronWebContentsViewCookies = await import('../src/parts/ElectronWebContentsViewCookies/ElectronWebContentsViewCookies.ts')
 
 test('addCookiesToSession adds every cookie and flushes the session', async () => {
-  const set = jest.fn<(cookie: any) => Promise<void>>().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('failed'))
+  const set = jest.fn<(cookie: unknown) => Promise<void>>().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('failed'))
   const flushStore = jest.fn<() => Promise<void>>().mockResolvedValue(undefined)
-  const session = { cookies: { flushStore, set } } as any
-  const cookies = [{ name: 'one' }, { name: 'two' }] as any
+  const session = { cookies: { flushStore, set } } as unknown as Parameters<typeof ElectronWebContentsViewCookies.addCookiesToSession>[0]
+  const cookies = [
+    { name: 'one', url: 'https://example.com' },
+    { name: 'two', url: 'https://example.org' },
+  ]
 
   await expect(ElectronWebContentsViewCookies.addCookiesToSession(session, cookies)).resolves.toEqual({ added: 1, failed: 1 })
   expect(set).toHaveBeenNthCalledWith(1, cookies[0])
@@ -21,7 +24,7 @@ test('addCookiesToSession adds every cookie and flushes the session', async () =
 test('removeCookiesFromSession removes every cookie and flushes the session', async () => {
   const remove = jest.fn<(url: string, name: string) => Promise<void>>().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('failed'))
   const flushStore = jest.fn<() => Promise<void>>().mockResolvedValue(undefined)
-  const session = { cookies: { flushStore, remove } } as any
+  const session = { cookies: { flushStore, remove } } as unknown as Parameters<typeof ElectronWebContentsViewCookies.removeCookiesFromSession>[0]
   const cookies = [
     { name: 'one', url: 'https://example.com/' },
     { name: 'two', url: 'https://example.org/' },
@@ -34,11 +37,13 @@ test('removeCookiesFromSession removes every cookie and flushes the session', as
 })
 
 test('addCookies uses the web contents view session', async () => {
-  const set = jest.fn<(cookie: any) => Promise<void>>().mockResolvedValue(undefined)
+  const set = jest.fn<(cookie: unknown) => Promise<void>>().mockResolvedValue(undefined)
   const flushStore = jest.fn<() => Promise<void>>().mockResolvedValue(undefined)
   getSession.mockReturnValue({ cookies: { flushStore, set } })
 
-  await expect(ElectronWebContentsViewCookies.addCookies([{ name: 'one' }] as any)).resolves.toEqual({ added: 1, failed: 0 })
+  await expect(
+    ElectronWebContentsViewCookies.addCookies([{ name: 'one' }] as unknown as Parameters<typeof ElectronWebContentsViewCookies.addCookies>[0]),
+  ).resolves.toEqual({ added: 1, failed: 0 })
 })
 
 test('removeCookies uses the web contents view session', async () => {

@@ -58,7 +58,7 @@ export const create = () => {
       pressedAt = now
       return false
     }
-    if (input.type !== 'keyUp' || controlCode !== input.code || pressedAt === -1 || now - pressedAt > 250) {
+    if (pressedAt === -1 || input.type !== 'keyUp' || controlCode !== input.code || now - pressedAt > 250) {
       resetTaps()
       return false
     }

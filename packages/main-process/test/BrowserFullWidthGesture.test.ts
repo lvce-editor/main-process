@@ -21,13 +21,22 @@ test('requires registration, forwards from guest contents once, and disposes lis
   const window = createWindow()
   const guest = createWindow().webContents
   const rpc = { send: jest.fn() }
-  const dispose = BrowserFullWidthGesture.listen(window as any, rpc as any)
+  const dispose = BrowserFullWidthGesture.listen(
+    window as unknown as Parameters<typeof BrowserFullWidthGesture.listen>[0],
+    rpc as unknown as Parameters<typeof BrowserFullWidthGesture.listen>[1],
+  )
   doubleTap(window.webContents)
   jest.runAllTimers()
   expect(rpc.send).not.toHaveBeenCalled()
   BrowserFullWidthGesture.setEnabled(1, true)
-  BrowserFullWidthGesture.attach(window as any, guest as any)
-  BrowserFullWidthGesture.attach(window as any, guest as any)
+  BrowserFullWidthGesture.attach(
+    window as unknown as Parameters<typeof BrowserFullWidthGesture.attach>[0],
+    guest as unknown as Parameters<typeof BrowserFullWidthGesture.attach>[1],
+  )
+  BrowserFullWidthGesture.attach(
+    window as unknown as Parameters<typeof BrowserFullWidthGesture.attach>[0],
+    guest as unknown as Parameters<typeof BrowserFullWidthGesture.attach>[1],
+  )
   expect(guest.listenerCount('before-input-event')).toBe(1)
   doubleTap(guest)
   expect(rpc.send).not.toHaveBeenCalled()
@@ -46,7 +55,10 @@ test.each(['blur', 'focus', 'before-mouse-event'])('%s interrupts the gesture', 
   jest.useFakeTimers()
   const window = createWindow()
   const rpc = { send: jest.fn() }
-  const dispose = BrowserFullWidthGesture.listen(window as any, rpc as any)
+  const dispose = BrowserFullWidthGesture.listen(
+    window as unknown as Parameters<typeof BrowserFullWidthGesture.listen>[0],
+    rpc as unknown as Parameters<typeof BrowserFullWidthGesture.listen>[1],
+  )
   BrowserFullWidthGesture.setEnabled(1, true)
   window.webContents.emit('before-input-event', {}, { code: 'ControlLeft', type: 'keyDown' })
   window.webContents.emit('before-input-event', {}, { code: 'ControlLeft', type: 'keyUp' })
@@ -63,8 +75,14 @@ test.each(['ControlLeft', 'ControlRight'])('holding %s toggles after 300ms once 
   const window = createWindow()
   const guest = createWindow().webContents
   const rpc = { send: jest.fn() }
-  const dispose = BrowserFullWidthGesture.listen(window as any, rpc as any)
-  BrowserFullWidthGesture.attach(window as any, guest as any)
+  const dispose = BrowserFullWidthGesture.listen(
+    window as unknown as Parameters<typeof BrowserFullWidthGesture.listen>[0],
+    rpc as unknown as Parameters<typeof BrowserFullWidthGesture.listen>[1],
+  )
+  BrowserFullWidthGesture.attach(
+    window as unknown as Parameters<typeof BrowserFullWidthGesture.attach>[0],
+    guest as unknown as Parameters<typeof BrowserFullWidthGesture.attach>[1],
+  )
   BrowserFullWidthGesture.setEnabled(1, true, 'ctrl-hold')
   for (const contents of [window.webContents, guest]) {
     rpc.send.mockClear()
@@ -88,7 +106,10 @@ test.each(['release', 'shortcut', 'overlap', 'blur', 'focus', 'before-mouse-even
     const window = createWindow()
     const contents = window.webContents
     const rpc = { send: jest.fn() }
-    const dispose = BrowserFullWidthGesture.listen(window as any, rpc as any)
+    const dispose = BrowserFullWidthGesture.listen(
+      window as unknown as Parameters<typeof BrowserFullWidthGesture.listen>[0],
+      rpc as unknown as Parameters<typeof BrowserFullWidthGesture.listen>[1],
+    )
     BrowserFullWidthGesture.setEnabled(1, true, 'ctrl-hold')
     contents.emit('before-input-event', {}, { code: 'ControlLeft', type: 'keyDown' })
     jest.advanceTimersByTime(200)
@@ -129,7 +150,10 @@ test.each([{ alt: true }, { meta: true }, { shift: true }, { isComposing: true }
     jest.useFakeTimers()
     const window = createWindow()
     const rpc = { send: jest.fn() }
-    const dispose = BrowserFullWidthGesture.listen(window as any, rpc as any)
+    const dispose = BrowserFullWidthGesture.listen(
+      window as unknown as Parameters<typeof BrowserFullWidthGesture.listen>[0],
+      rpc as unknown as Parameters<typeof BrowserFullWidthGesture.listen>[1],
+    )
     BrowserFullWidthGesture.setEnabled(1, true, 'ctrl-hold')
     window.webContents.emit('before-input-event', {}, { code: 'ControlLeft', type: 'keyDown', ...extra })
     jest.runAllTimers()
@@ -142,7 +166,10 @@ test('switching modes replaces the gesture and defaults to double Ctrl', () => {
   jest.useFakeTimers()
   const window = createWindow()
   const rpc = { send: jest.fn() }
-  const dispose = BrowserFullWidthGesture.listen(window as any, rpc as any)
+  const dispose = BrowserFullWidthGesture.listen(
+    window as unknown as Parameters<typeof BrowserFullWidthGesture.listen>[0],
+    rpc as unknown as Parameters<typeof BrowserFullWidthGesture.listen>[1],
+  )
   BrowserFullWidthGesture.setEnabled(1, true, 'ctrl-hold')
   doubleTap(window.webContents)
   jest.runAllTimers()

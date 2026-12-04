@@ -1,15 +1,19 @@
 import { expect, test } from '@jest/globals'
 import * as DoubleControlGesture from '../src/parts/DoubleControlGesture/DoubleControlGesture.ts'
 
-const input = (type: string, code = 'ControlLeft', extra = {}) => ({ code, type, ...extra })
+const input = (type: string, { code = 'ControlLeft', ...extra }: Partial<Omit<DoubleControlGesture.ControlInput, 'type'>> = {}) => ({
+  code,
+  type,
+  ...extra,
+})
 
 test.each(['ControlLeft', 'ControlRight'])('recognizes two complete %s taps once', (code) => {
   const gesture = DoubleControlGesture.create()
-  expect(gesture.accept(input('keyDown', code), 0)).toBe(false)
-  expect(gesture.accept(input('keyUp', code), 100)).toBe(false)
-  expect(gesture.accept(input('keyDown', code), 200)).toBe(false)
-  expect(gesture.accept(input('keyUp', code), 300)).toBe(true)
-  expect(gesture.accept(input('keyUp', code), 301)).toBe(false)
+  expect(gesture.accept(input('keyDown', { code }), 0)).toBe(false)
+  expect(gesture.accept(input('keyUp', { code }), 100)).toBe(false)
+  expect(gesture.accept(input('keyDown', { code }), 200)).toBe(false)
+  expect(gesture.accept(input('keyUp', { code }), 300)).toBe(true)
+  expect(gesture.accept(input('keyUp', { code }), 301)).toBe(false)
 })
 
 test.each([
@@ -26,12 +30,12 @@ test.each([
 })
 
 test.each([
-  input('keyDown', 'KeyC'),
-  input('keyDown', 'ShiftLeft'),
-  input('keyDown', 'ControlRight'),
-  input('keyDown', 'ControlLeft', { alt: true }),
-  input('keyDown', 'ControlLeft', { meta: true }),
-  input('keyDown', 'ControlLeft', { isComposing: true }),
+  input('keyDown', { code: 'KeyC' }),
+  input('keyDown', { code: 'ShiftLeft' }),
+  input('keyDown', { code: 'ControlRight' }),
+  input('keyDown', { alt: true }),
+  input('keyDown', { meta: true }),
+  input('keyDown', { isComposing: true }),
 ])('interrupting input cancels the gesture: %j', (interruption) => {
   const gesture = DoubleControlGesture.create()
   gesture.accept(input('keyDown'), 0)
@@ -44,7 +48,7 @@ test.each([
 test('reset cancels an unfinished gesture and auto-repeat cannot add a tap', () => {
   const gesture = DoubleControlGesture.create()
   gesture.accept(input('keyDown'), 0)
-  gesture.accept(input('keyDown', 'ControlLeft', { isAutoRepeat: true }), 10)
+  gesture.accept(input('keyDown', { isAutoRepeat: true }), 10)
   expect(gesture.accept(input('keyUp'), 20)).toBe(false)
   gesture.reset()
   gesture.accept(input('keyDown'), 30)
@@ -61,7 +65,7 @@ test('holding either Ctrl while tapping the other cannot qualify', () => {
     ['keyUp', 'ControlRight', 40],
     ['keyUp', 'ControlLeft', 50],
   ] as const)
-    expect(gesture.accept(input(type, code), now)).toBe(false)
+    expect(gesture.accept(input(type, { code }), now)).toBe(false)
   gesture.accept(input('keyDown'), 100)
   expect(gesture.accept(input('keyUp'), 150)).toBe(false)
   gesture.accept(input('keyDown'), 200)

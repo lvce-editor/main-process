@@ -5,8 +5,8 @@ beforeEach(() => {
 })
 
 afterEach(async () => {
-  // @ts-ignore
-  ;(await import('../src/parts/ElectronSessionState/ElectronSessionState.ts')).set(undefined)
+  const sessionState = await import('../src/parts/ElectronSessionState/ElectronSessionState.ts')
+  sessionState.set(undefined as unknown as Parameters<typeof sessionState.set>[0])
 })
 
 test.todo('get')

@@ -44,7 +44,7 @@ const getImportPath = (firstLine: string): string => {
   if (!firstLine) {
     return ''
   }
-  const match = firstLine.match(RE_IMPORTED_FROM_ERROR)
+  const match = RE_IMPORTED_FROM_ERROR.exec(firstLine)
   if (!match) {
     return ''
   }
@@ -63,7 +63,7 @@ const getOtherError = (stderr: string): Error => {
   return error
 }
 
-export const getHelpfulChildProcessError = (message: any, stdout: any, stderr: string): Error => {
+export const getHelpfulChildProcessError = (message: string, stdout: string, stderr: string): Error => {
   if (isUnhelpfulNativeModuleError(stderr)) {
     return getNativeModuleErrorMessage(stderr)
   }

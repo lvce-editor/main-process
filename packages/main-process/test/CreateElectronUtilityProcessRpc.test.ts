@@ -35,7 +35,9 @@ test('createElectronUtilityProcessRpc - tracks utility process until exit', asyn
   mockCreate.mockImplementation(async () => rpc)
 
   const result = await CreateElectronUtilityProcessRpc.createElectronUtilityProcessRpc({
+    commandMap: {},
     name: 'File System Process',
+    path: '/file-system-process.js',
   })
 
   expect(result).toBe(rpc)
@@ -64,7 +66,9 @@ test('createElectronUtilityProcessRpc - ignores rpc without process id', async (
   mockCreate.mockImplementation(async () => rpc)
 
   await CreateElectronUtilityProcessRpc.createElectronUtilityProcessRpc({
+    commandMap: {},
     name: 'File System Process',
+    path: '/file-system-process.js',
   })
 
   expect(UtilityProcessState.getAll()).toEqual([])

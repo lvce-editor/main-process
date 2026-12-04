@@ -1,7 +1,13 @@
 import minimist from 'minimist'
 import * as CliCommandType from '../CliCommandType/CliCommandType.ts'
 
-export const parseCliArgs = (argv) => {
+export interface CliArguments {
+  _: readonly (string | number)[]
+  readonly 'cpu-profile-dir'?: string
+  readonly [option: string]: unknown
+}
+
+export const parseCliArgs = (argv: readonly string[]): CliArguments => {
   const CLI_OPTIONS = {
     alias: {
       reuse: 'r',
@@ -24,7 +30,7 @@ export const parseCliArgs = (argv) => {
     string: [CliCommandType.Prompt, 'open', 'cpu-profile-dir'],
   }
   const relevantArgv = argv.slice(1)
-  const parsedArgs = minimist(relevantArgv, CLI_OPTIONS)
+  const parsedArgs: CliArguments = minimist(relevantArgv, CLI_OPTIONS)
   // TODO tree-shake this out
   if (argv[0].endsWith('dist/electron') || argv[0].endsWith('dist\\electron.exe')) {
     parsedArgs._ = parsedArgs._.slice(1)

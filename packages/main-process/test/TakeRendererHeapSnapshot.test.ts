@@ -8,8 +8,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const emitter = new EventEmitter()
 let attached = false
 let downloadsPath = ''
-let windows: readonly any[] = []
-let views: readonly any[] = []
+let windows: readonly unknown[] = []
+let views: readonly unknown[] = []
 let snapshotError: Error | undefined
 
 const electronDebugger = {
@@ -20,10 +20,10 @@ const electronDebugger = {
     attached = false
   }),
   isAttached: jest.fn(() => attached),
-  off: jest.fn((event: string, listener: (...args: readonly any[]) => void) => {
+  off: jest.fn((event: string, listener: (...args: readonly unknown[]) => void) => {
     emitter.off(event, listener)
   }),
-  on: jest.fn((event: string, listener: (...args: readonly any[]) => void) => {
+  on: jest.fn((event: string, listener: (...args: readonly unknown[]) => void) => {
     emitter.on(event, listener)
   }),
   sendCommand: jest.fn(async (method: string, _parameters?: unknown) => {

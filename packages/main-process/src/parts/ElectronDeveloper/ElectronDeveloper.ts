@@ -4,7 +4,7 @@ export { takeWindowCpuProfile, takeWorkerCpuProfile } from '../TakeCpuProfile/Ta
 export { takeWorkerHeapSnapshot } from '../TakeWorkerHeapSnapshot/TakeWorkerHeapSnapshot.ts'
 export { takeRendererHeapSnapshot } from '../TakeRendererHeapSnapshot/TakeRendererHeapSnapshot.ts'
 
-export const getPerformanceEntries = (): any => {
+export const getPerformanceEntries = (): { readonly entries: ReturnType<typeof Performance.getEntries>; readonly timeOrigin: number } => {
   const entries = Performance.getEntries()
   const { timeOrigin } = Performance
   return {

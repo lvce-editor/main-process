@@ -6,16 +6,13 @@ import * as Logger from '../Logger/Logger.ts'
 import * as RestartApplication from '../RestartApplication/RestartApplication.ts'
 import * as WindowAppearance from '../WindowAppearance/WindowAppearance.ts'
 
-const devtoolsBeforeInputListeners = new WeakMap<any, any>()
+const devtoolsBeforeInputListeners = new WeakMap<Electron.WebContents, (event: Electron.Event, input: Electron.Input) => void>()
 const devtoolsOptions = {
   mode: 'bottom',
 }
 
 const isToggleDevtoolsInput = (input) => {
-  if (input.type !== 'keyDown') {
-    return false
-  }
-  if (!input.shift) {
+  if (input.type !== 'keyDown' || !input.shift) {
     return false
   }
   if (!input.control && !input.meta) {
@@ -35,10 +32,7 @@ const removeDevtoolsKeyListener = (devtoolsWebContents) => {
 
 const attachDevtoolsKeyListener = (browserWindow: Electron.BrowserWindow) => {
   const devtoolsWebContents = browserWindow.webContents.devToolsWebContents
-  if (!devtoolsWebContents) {
-    return
-  }
-  if (devtoolsBeforeInputListeners.has(devtoolsWebContents)) {
+  if (!devtoolsWebContents || devtoolsBeforeInputListeners.has(devtoolsWebContents)) {
     return
   }
   const listener = (event, input) => {
@@ -142,8 +136,8 @@ export const findById = (windowId: number) => {
 }
 
 /**
- * @returns {any}
- */
+@returns {any}
+*/
 export const getFocusedWindowId = () => {
   const browserWindow = Electron.BrowserWindow.getFocusedWindow()
   if (!browserWindow) {

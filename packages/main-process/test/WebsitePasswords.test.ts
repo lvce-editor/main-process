@@ -1,4 +1,3 @@
-/* eslint-disable sonarjs/no-hardcoded-passwords -- Deliberately synthetic credentials for password isolation tests. */
 import { beforeEach, expect, jest, test } from '@jest/globals'
 import { EventEmitter } from 'node:events'
 
@@ -17,9 +16,9 @@ const save = jest.fn<(credential: unknown, current: () => boolean) => Promise<vo
 const remove = jest.fn<(origin: string, username: string) => Promise<void>>(async () => undefined)
 const capture = jest.fn(async () => ({ password: 'new-password', username: 'alice' }))
 const fill = jest.fn<(contents: unknown, token: string, username: string, password: string) => Promise<boolean>>(async () => true)
-const showMessageBox = jest.fn<(window: unknown, options: any) => Promise<{ response: number }>>(async () => ({ response: 1 }))
+const showMessageBox = jest.fn<(window: unknown, options: unknown) => Promise<{ response: number }>>(async () => ({ response: 1 }))
 let choice: number | undefined = 0
-const buildFromTemplate = jest.fn((entries: any[]) => ({
+const buildFromTemplate = jest.fn((entries: readonly { readonly click: () => void }[]) => ({
   closePopup: jest.fn(),
   popup: ({ callback }: { callback: () => void }) => {
     if (choice !== undefined) entries[choice].click()

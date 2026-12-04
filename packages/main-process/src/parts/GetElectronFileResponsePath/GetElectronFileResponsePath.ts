@@ -6,10 +6,10 @@ const prefix = `${Platform.scheme}://-/`
 const prefixLength = prefix.length
 
 /**
- *
- * @param {string} url
- * @returns {string}
- */
+
+@param {string} url
+@returns {string}
+*/
 export const getElectronFileResponsePath = (url) => {
   if (url.startsWith(prefix)) {
     const filePath = url.slice(prefixLength)

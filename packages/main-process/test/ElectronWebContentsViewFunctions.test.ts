@@ -20,7 +20,7 @@ beforeEach(() => {
 test('hides and restores a browser page without detaching its native surface', async () => {
   const view = { setVisible: jest.fn() }
   const contentView = { addChildView: jest.fn(), children: [view], removeChildView: jest.fn() }
-  ElectronWebContentsViewState.add(42, { contentView }, view)
+  ElectronWebContentsViewState.add(42, { contentView } as unknown as Electron.BrowserWindow, view as unknown as Electron.WebContentsView)
 
   ElectronWebContentsViewFunctions.hide(42)
   await ElectronWebContentsViewFunctions.show(42)
@@ -44,7 +44,7 @@ test('attaches a detached browser page to its registered owner before showing it
     }),
     children: [],
   }
-  ElectronWebContentsViewState.add(42, { contentView }, view)
+  ElectronWebContentsViewState.add(42, { contentView } as unknown as Electron.BrowserWindow, view as unknown as Electron.WebContentsView)
 
   await ElectronWebContentsViewFunctions.show(42)
 

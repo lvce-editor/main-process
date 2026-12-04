@@ -4,11 +4,11 @@ jest.unstable_mockModule('electron', () => ({}))
 
 const ElectronBrowserViewAdBlock = await import('../src/parts/ElectronBrowserViewAdBlock/ElectronBrowserViewAdBlock.ts')
 
-const getResponse = (url: string, resourceType = 'script', method = 'GET'): Readonly<Record<string, unknown>> => {
+const getResponse = (url: string, resourceType = 'script'): Readonly<Record<string, unknown>> => {
   let response: Readonly<Record<string, unknown>> = {}
   ElectronBrowserViewAdBlock.handleBeforeRequest(
     {
-      method,
+      method: 'GET',
       resourceType,
       url,
     },

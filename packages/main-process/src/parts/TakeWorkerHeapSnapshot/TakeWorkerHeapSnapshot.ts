@@ -80,7 +80,7 @@ export const takeWorkerHeapSnapshot = async (windowId: number, workerName: strin
     fileDescriptor = openSync(filePath, 'wx')
     const currentFileDescriptor = fileDescriptor
     let writeError: Error | undefined
-    const handleMessage = (_event: unknown, method: string, parameters: any, messageSessionId: string): void => {
+    const handleMessage = (_event: unknown, method: string, parameters: { readonly chunk: string }, messageSessionId: string): void => {
       if (method !== 'HeapProfiler.addHeapSnapshotChunk' || messageSessionId !== sessionId || writeError) {
         return
       }

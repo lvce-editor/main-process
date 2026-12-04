@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url'
 const stat = jest.fn<() => Promise<{ isFile: () => boolean }>>()
 
 const rpc = {
-  invoke: jest.fn<(...args: any[]) => Promise<unknown>>(),
+  invoke: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
 }
 const focusedWindow = {
   focus: jest.fn(),

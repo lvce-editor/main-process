@@ -1,15 +1,17 @@
 import * as IpcChildModule from '../IpcChildModule/IpcChildModule.ts'
 
 export const listen = async ({ method, ...params }) => {
-  const module = IpcChildModule.getModule(method)
-  // @ts-ignore
+  const module = IpcChildModule.getModule(method) as unknown as {
+    readonly listen: (params: unknown) => Promise<unknown>
+    readonly signal?: (ipc: unknown) => void
+    readonly wrap: (ipc: unknown) => unknown
+  }
+
   const rawIpc = await module.listen(params)
-  // @ts-ignore
+
   if (module.signal) {
-    // @ts-ignore
     module.signal(rawIpc)
   }
-  // @ts-ignore
   const ipc = module.wrap(rawIpc)
   return ipc
 }

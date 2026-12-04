@@ -3,11 +3,9 @@ import * as ElectronWebContentsViewState from '../ElectronWebContentsViewState/E
 import * as UtilityProcessState from '../UtilityProcessState/UtilityProcessState.ts'
 
 const getWebContentsViewName = (url: string): string => {
-  if (URL.canParse(url)) {
-    const { hostname } = new URL(url)
-    if (hostname) {
-      return `webcontents-view / ${hostname}`
-    }
+  const hostname = URL.parse(url)?.hostname
+  if (hostname) {
+    return `webcontents-view / ${hostname}`
   }
   return 'webcontents-view'
 }
@@ -22,10 +20,11 @@ export const createPidMap = () => {
     const pid = webContents.getOSProcessId()
     pidWindowMap[pid] = 'renderer'
     const { devToolsWebContents } = webContents
-    if (devToolsWebContents) {
-      const pid = devToolsWebContents.getOSProcessId()
-      pidWindowMap[pid] = 'chrome-devtools'
+    if (!devToolsWebContents) {
+      continue
     }
+    const devtoolsPid = devToolsWebContents.getOSProcessId()
+    pidWindowMap[devtoolsPid] = 'chrome-devtools'
   }
   for (const value of webContentsViews) {
     const { webContents } = (value as { readonly view: WebContentsView }).view
@@ -33,7 +32,6 @@ export const createPidMap = () => {
     pidWindowMap[pid] = getWebContentsViewName(webContents.getURL())
   }
   for (const [pid, value] of utilityProcesses) {
-    // @ts-ignore
     pidWindowMap[pid] = value.name
   }
   return pidWindowMap

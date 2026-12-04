@@ -5,8 +5,8 @@ import * as Path from '../Path/Path.ts'
 import * as Platform from '../Platform/Platform.ts'
 
 /**
- * @param { Electron.TraceConfig | Electron.TraceCategoriesAndOptions} options
- */
+@param { Electron.TraceConfig | Electron.TraceCategoriesAndOptions} options
+*/
 export const startRecording = async (options) => {
   await contentTracing.startRecording(options)
 }

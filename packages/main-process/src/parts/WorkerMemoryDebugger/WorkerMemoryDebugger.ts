@@ -17,9 +17,11 @@ export const acquire = (debuggerApi: Electron.Debugger): (() => void) => {
   const current = lease
   return (): void => {
     current.count--
-    if (current.count === 0 && leases.get(debuggerApi) === current) {
-      leases.delete(debuggerApi)
-      if (current.owned && debuggerApi.isAttached()) debuggerApi.detach()
+    if (!(current.count === 0 && leases.get(debuggerApi) === current)) {
+      return
     }
+
+    leases.delete(debuggerApi)
+    if (current.owned && debuggerApi.isAttached()) debuggerApi.detach()
   }
 }

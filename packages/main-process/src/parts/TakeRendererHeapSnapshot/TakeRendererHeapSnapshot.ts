@@ -49,7 +49,7 @@ export const takeRendererHeapSnapshot = async (pid: number): Promise<string> => 
     filePath = join(downloadsPath, getFileName(pid))
     fileDescriptor = openSync(filePath, 'wx')
     const currentFileDescriptor = fileDescriptor
-    const handleMessage = (_event: unknown, method: string, parameters: any, sessionId?: string): void => {
+    const handleMessage = (_event: unknown, method: string, parameters: { readonly chunk: string }, sessionId?: string): void => {
       if (method !== 'HeapProfiler.addHeapSnapshotChunk' || sessionId || writeError) {
         return
       }

@@ -5,7 +5,7 @@ import { join } from 'node:path'
 
 let attached = false
 let downloadsPath = ''
-let mockWindow: any
+let mockWindow: unknown
 let stopError: Error | undefined
 
 const profile = {

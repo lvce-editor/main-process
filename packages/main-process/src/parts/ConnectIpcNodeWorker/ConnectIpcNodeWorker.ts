@@ -2,8 +2,7 @@ import { MessageChannel } from 'node:worker_threads'
 import * as TransferMessagePort from '../TransferMessagePort/TransferMessagePort.ts'
 
 export const connectIpc = async (rpc, browserWindowPort, ...params) => {
-  const messageChannel = new MessageChannel()
-  const { port1, port2 } = messageChannel
+  const { port1, port2 } = new MessageChannel()
   browserWindowPort.on('message', (event) => {
     // console.log('got message from browser window', event.data)
     port2.postMessage(event.data)

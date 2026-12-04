@@ -1,4 +1,3 @@
-/* eslint-disable sonarjs/no-hardcoded-passwords -- Deliberately synthetic credentials for vault persistence tests. */
 import { afterAll, beforeEach, expect, jest, test } from '@jest/globals'
 import * as fs from 'node:fs/promises'
 import { tmpdir } from 'node:os'

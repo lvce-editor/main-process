@@ -10,7 +10,7 @@ export const detach = (webContents, listener): void => {
   webContents.off(ElectronWebContentsEventType.AudioStateChanged, listener)
 }
 
-export const handler = (event): any => {
+export const handler = (event): { messages: [string, boolean][]; result: undefined } => {
   return {
     messages: [['handleAudioStateChanged', event.audible]],
     result: undefined,

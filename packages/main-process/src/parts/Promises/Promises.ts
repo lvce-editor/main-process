@@ -1,11 +1,11 @@
 export const withResolvers = () => {
   /**
-   * @type {any}
-   */
+  @type {any}
+  */
   let _resolve
   /**
-   * @type {any}
-   */
+  @type {any}
+  */
   let _reject
   const promise = new Promise((resolve, reject) => {
     _resolve = resolve

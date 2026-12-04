@@ -1,13 +1,18 @@
+interface WebContentsViewRecord {
+  readonly browserWindow: Electron.BrowserWindow
+  readonly connectionId?: number
+  readonly view: Electron.WebContentsView
+}
 import * as Assert from '../Assert/Assert.ts'
 
 const state = {
   canceled: Object.create(null),
   failedNavigationUrls: Object.create(null),
-  fallThroughKeyBindings: [],
-  views: Object.create(null),
+  fallThroughKeyBindings: [] as readonly number[],
+  views: Object.create(null) as Record<number, WebContentsViewRecord>,
 }
 
-export const add = (id, browserWindow, view, connectionId = undefined) => {
+export const add = (id: number, browserWindow: Electron.BrowserWindow, view: Electron.WebContentsView, connectionId?: number) => {
   // state
   state.views[id] = {
     browserWindow,
@@ -21,11 +26,11 @@ export const hasWebContents = (id) => {
   return id in state.views
 }
 /**
- *
- * @param {number} id
- * @returns {{browserWindow: Electron.BrowserWindow, view: Electron.WebContentsView}}
- */
-export const get = (id) => {
+
+@param {number} id
+@returns {{browserWindow: Electron.BrowserWindow, view: Electron.WebContentsView}}
+*/
+export const get = (id: number): WebContentsViewRecord | undefined => {
   return state.views[id]
 }
 
@@ -39,7 +44,7 @@ export const getConnectionId = (id) => {
 
 export const getIdsByConnectionId = (connectionId) => {
   return Object.entries(state.views)
-    .filter(([, value]: [string, any]) => value.connectionId === connectionId)
+    .filter(([, value]) => value.connectionId === connectionId)
     .map(([id]) => Number.parseInt(id))
 }
 
@@ -57,15 +62,13 @@ export const getAnyKey = () => {
 }
 
 /**
- *
- * @param {import('electron').WebContents} webContents
- * @returns {import('electron').BrowserView|undefined}
- */
+
+@param {import('electron').WebContents} webContents
+@returns {import('electron').BrowserView|undefined}
+*/
 export const getWindow = (webContents) => {
   for (const value of Object.values(state.views)) {
-    // @ts-ignore
     if (value.view.webContents === webContents) {
-      // @ts-ignore
       return value.browserWindow
     }
   }

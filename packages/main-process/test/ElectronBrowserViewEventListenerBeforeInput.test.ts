@@ -34,7 +34,7 @@ test.each([
 ])('zooms in for Ctrl+%s', (key, shift) => {
   const preventDefault = jest.fn()
   const webContents = createWebContents()
-  ElectronWebContentsViewState.add(webContentsId, {}, { webContents })
+  ElectronWebContentsViewState.add(webContentsId, {} as unknown as Electron.BrowserWindow, { webContents } as unknown as Electron.WebContentsView)
 
   const result = ElectronBrowserViewEventListenerBeforeInput.handler({ preventDefault }, createInput({ key, shift }), webContentsId)
 
@@ -48,13 +48,9 @@ test.each([
 test('zooms out for Ctrl+-', () => {
   const preventDefault = jest.fn()
   const webContents = createWebContents(0.4)
-  ElectronWebContentsViewState.add(webContentsId, {}, { webContents })
+  ElectronWebContentsViewState.add(webContentsId, {} as unknown as Electron.BrowserWindow, { webContents } as unknown as Electron.WebContentsView)
 
-  const result = ElectronBrowserViewEventListenerBeforeInput.handler(
-    { preventDefault },
-    createInput({ key: '-', shift: false }),
-    webContentsId,
-  )
+  const result = ElectronBrowserViewEventListenerBeforeInput.handler({ preventDefault }, createInput({ key: '-', shift: false }), webContentsId)
 
   expect(result).toEqual({ messages: [], result: undefined })
   expect(preventDefault).toHaveBeenCalledTimes(1)
@@ -66,7 +62,7 @@ test('zooms out for Ctrl+-', () => {
 test('does not zoom without Ctrl', () => {
   const preventDefault = jest.fn()
   const webContents = createWebContents()
-  ElectronWebContentsViewState.add(webContentsId, {}, { webContents })
+  ElectronWebContentsViewState.add(webContentsId, {} as unknown as Electron.BrowserWindow, { webContents } as unknown as Electron.WebContentsView)
 
   const result = ElectronBrowserViewEventListenerBeforeInput.handler(
     { preventDefault },
@@ -83,13 +79,9 @@ test('does not zoom without Ctrl', () => {
 test('does not zoom for key-up events', () => {
   const preventDefault = jest.fn()
   const webContents = createWebContents()
-  ElectronWebContentsViewState.add(webContentsId, {}, { webContents })
+  ElectronWebContentsViewState.add(webContentsId, {} as unknown as Electron.BrowserWindow, { webContents } as unknown as Electron.WebContentsView)
 
-  const result = ElectronBrowserViewEventListenerBeforeInput.handler(
-    { preventDefault },
-    createInput({ type: 'keyUp' }),
-    webContentsId,
-  )
+  const result = ElectronBrowserViewEventListenerBeforeInput.handler({ preventDefault }, createInput({ type: 'keyUp' }), webContentsId)
 
   expect(result).toEqual({ messages: [], result: undefined })
   expect(preventDefault).not.toHaveBeenCalled()
@@ -101,11 +93,7 @@ test('forwards a registered Ctrl+Tab keybinding', () => {
   const preventDefault = jest.fn()
   ElectronWebContentsViewState.setFallthroughKeyBindings([2050])
 
-  const result = ElectronBrowserViewEventListenerBeforeInput.handler(
-    { preventDefault },
-    createInput({ key: 'Tab', shift: false }),
-    webContentsId,
-  )
+  const result = ElectronBrowserViewEventListenerBeforeInput.handler({ preventDefault }, createInput({ key: 'Tab', shift: false }), webContentsId)
 
   expect(result).toEqual({ messages: [['handleKeyBinding', 2050]], result: undefined })
   expect(preventDefault).toHaveBeenCalledTimes(1)

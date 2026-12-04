@@ -1,7 +1,7 @@
 import { afterEach, expect, jest, test } from '@jest/globals'
 import { EventEmitter } from 'node:events'
 
-let window: any
+let window: unknown
 jest.unstable_mockModule('electron', () => ({ BrowserWindow: { fromId: () => window } }))
 const { handleWorkerMemoryMessagePort } = await import('../src/parts/HandleWorkerMemoryMessagePort/HandleWorkerMemoryMessagePort.ts')
 
@@ -45,7 +45,7 @@ test.each(['port', 'window', 'debugger'])('cleans up all listeners after %s clos
 
 test('closes ports for windows that no longer exist', () => {
   const port = { close: jest.fn() }
-  handleWorkerMemoryMessagePort(port as any, 1)
+  handleWorkerMemoryMessagePort(port as unknown as Parameters<typeof handleWorkerMemoryMessagePort>[0], 1)
   expect(port.close).toHaveBeenCalledTimes(1)
 })
 
@@ -55,7 +55,7 @@ test('uses a connection-local command handler and reports unknown methods', asyn
   port.emit('message', { data: 'ready' })
   port.emit('message', { data: { id: 1, jsonrpc: '2.0', method: 'unknown', params: [] } })
   await new Promise((resolve) => setImmediate(resolve))
-  const response = port.postMessage.mock.calls[0][0] as any
+  const response = port.postMessage.mock.calls[0][0] as { readonly id: number; readonly error: { readonly message: string } }
   expect(response.id).toBe(1)
   expect(response.error.message).toContain('Unknown worker memory command')
   port.emit('close')

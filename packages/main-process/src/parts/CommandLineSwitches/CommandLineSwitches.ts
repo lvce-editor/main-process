@@ -20,13 +20,12 @@ export const enable = (parsedCliArgs, memoryUsage = ApplicationMemoryUsage.Defau
     // The GPU sandbox must also be disabled when Chromium's sandbox was explicitly disabled.
     // See https://github.com/microsoft/vscode/issues/151187#issuecomment-1221475319
     if (Platform.isLinux) {
-      // @ts-ignore
       ElectronApp.appendCommandLineSwitch('--disable-gpu-sandbox')
     }
   }
   if (memoryUsage === ApplicationMemoryUsage.Reduce) {
-    ElectronApp.appendCommandLineSwitch('in-process-gpu', undefined)
-    ElectronApp.appendCommandLineSwitch('enable-low-end-device-mode', undefined)
+    ElectronApp.appendCommandLineSwitch('in-process-gpu')
+    ElectronApp.appendCommandLineSwitch('enable-low-end-device-mode')
     ElectronApp.appendCommandLineSwitch('disable-features', getDisabledFeatures())
     ElectronApp.appendCommandLineSwitch('num-raster-threads', '1')
   }

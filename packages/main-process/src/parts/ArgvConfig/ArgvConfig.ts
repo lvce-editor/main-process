@@ -1,4 +1,3 @@
-// @ts-ignore
 import { parse } from '@lvce-editor/jsonc-parser'
 import { readFile } from 'node:fs/promises'
 

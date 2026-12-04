@@ -18,11 +18,11 @@ type LoginCallback = (username?: string, password?: string) => void
 
 export const key = ElectronWebContentsEventType.Login
 
-export const attach = (webContents: WebContents, listener: (...args: readonly any[]) => void): void => {
+export const attach = (webContents: WebContents, listener: (...args: readonly unknown[]) => void): void => {
   webContents.on(ElectronWebContentsEventType.Login, listener)
 }
 
-export const detach = (webContents: WebContents, listener: (...args: readonly any[]) => void): void => {
+export const detach = (webContents: WebContents, listener: (...args: readonly unknown[]) => void): void => {
   webContents.off(ElectronWebContentsEventType.Login, listener)
 }
 
@@ -32,7 +32,7 @@ export const handler = (
   authInfo: AuthInfo,
   callback: LoginCallback,
   webContentsId: number,
-): any => {
+): { messages: [string, AuthInfo & { requestId: string; url: string }][]; result: undefined } => {
   event.preventDefault()
   const requestId = ElectronWebContentsViewAuthenticationState.add(webContentsId, callback)
   return {

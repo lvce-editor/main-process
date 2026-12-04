@@ -16,21 +16,18 @@ const ElectronSafeStorage = await import('../src/parts/ElectronSafeStorage/Elect
 
 beforeEach(() => {
   jest.resetAllMocks()
-  // @ts-expect-error
-  electron.safeStorage.isEncryptionAvailable.mockReturnValue(true)
+  jest.mocked(electron.safeStorage.isEncryptionAvailable).mockReturnValue(true)
 })
 
 test('isEncryptionAvailable - error', () => {
-  // @ts-expect-error
-  electron.safeStorage.isEncryptionAvailable.mockImplementation(() => {
+  jest.mocked(electron.safeStorage.isEncryptionAvailable).mockImplementation(() => {
     throw new TypeError('x is not a function')
   })
   expect(() => ElectronSafeStorage.isEncryptionAvailable()).toThrow(new TypeError('x is not a function'))
 })
 
 test('isEncryptionAvailable', () => {
-  // @ts-expect-error
-  electron.safeStorage.isEncryptionAvailable.mockImplementation(() => {
+  jest.mocked(electron.safeStorage.isEncryptionAvailable).mockImplementation(() => {
     return true
   })
   expect(ElectronSafeStorage.isEncryptionAvailable()).toBe(true)
@@ -38,28 +35,23 @@ test('isEncryptionAvailable', () => {
 })
 
 test('encryptString - error', () => {
-  // @ts-expect-error
-  electron.safeStorage.encryptString.mockImplementation(() => {
+  jest.mocked(electron.safeStorage.encryptString).mockImplementation(() => {
     throw new TypeError('x is not a function')
   })
   expect(() => ElectronSafeStorage.encrypt('test')).toThrow(new TypeError('x is not a function'))
 })
 
 test('encryptString', () => {
-  // @ts-expect-error
-  electron.safeStorage.encryptString.mockImplementation(() => {
-    return 'encrypted'
-  })
-  expect(ElectronSafeStorage.encrypt('test')).toBe('encrypted')
+  const encrypted = Buffer.from('encrypted')
+  jest.mocked(electron.safeStorage.encryptString).mockReturnValue(encrypted)
+  expect(ElectronSafeStorage.encrypt('test')).toBe('ZW5jcnlwdGVk')
   expect(electron.safeStorage.encryptString).toHaveBeenCalledTimes(1)
   expect(electron.safeStorage.encryptString).toHaveBeenCalledWith('test')
 })
 
 test('encryptString does not enable the non-persistent in-memory fallback', () => {
-  // @ts-expect-error
-  electron.safeStorage.isEncryptionAvailable.mockReturnValue(false)
-  // @ts-expect-error
-  electron.safeStorage.encryptString.mockImplementation(() => {
+  jest.mocked(electron.safeStorage.isEncryptionAvailable).mockReturnValue(false)
+  jest.mocked(electron.safeStorage.encryptString).mockImplementation(() => {
     throw new Error('Encryption is not available')
   })
 

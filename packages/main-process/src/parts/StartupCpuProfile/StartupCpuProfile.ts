@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
+import type { CliArguments } from '../ParseCliArgs/ParseCliArgs.ts'
 import * as InspectorConnection from './InspectorConnection.ts'
 import * as UtilityBootstrap from './UtilityBootstrap.ts'
 
@@ -19,7 +20,7 @@ const pendingUtilities = new Set<Promise<unknown>>()
 
 export const isEnabled = (): boolean => directory !== ''
 
-export const configure = (args: any): void => {
+export const configure = (args: Pick<CliArguments, 'cpu-profile-dir'> & Readonly<Record<string, unknown>>): void => {
   if (!args['cpu-profile']) return
   if (typeof args.open !== 'string' || !args.open || args.prompt !== undefined || args.reuse || args['wait-10-seconds']) {
     throw new Error('--cpu-profile requires --open <file> and cannot be combined with prompt, reuse or timed exit')
@@ -53,18 +54,21 @@ export const start = async (): Promise<void> => {
 
 const waitForEndpoint = async (path: string): Promise<string> => {
   const deadline = Date.now() + profileOperationTimeoutMs
-  while (Date.now() < deadline && !finishing) {
+  while (!finishing && Date.now() < deadline) {
     try {
       return await readFile(path, 'utf8')
-    } catch (error: any) {
-      if (error.code !== 'ENOENT') throw error
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
     }
     await delay(20)
   }
   throw new Error('Utility process did not expose its CPU profiler')
 }
 
-export const createUtility = async (options: any, create: (options: any) => Promise<any>): Promise<any> => {
+export const createUtility = async <Options extends { readonly path: string; readonly name: string }, Result>(
+  options: Options,
+  create: (options: Options) => Promise<Result>,
+): Promise<Result> => {
   if (!isEnabled()) return create(options)
   if (finishing) throw new Error('CPU profiling is stopping')
   const index = ++utilityIndex
@@ -108,7 +112,7 @@ const withTimeout = async <T>(promise: Promise<T>): Promise<T> => {
 const waitForPendingUtilities = async (): Promise<string[]> => {
   // Utility RPC handshakes must finish before the corresponding profiler is stopped.
   const pending = await Promise.allSettled(Array.from(pendingUtilities, (pending) => withTimeout(pending)))
-  return pending.flatMap((result) => (result.status === 'rejected' ? [String(result.reason)] : []))
+  return pending.filter((result) => result.status === 'rejected').map((result) => String(result.reason))
 }
 
 const stopUtilityProfiles = async (): Promise<{ errors: string[]; profiles: { file: string; name: string }[] }> => {
@@ -116,7 +120,7 @@ const stopUtilityProfiles = async (): Promise<{ errors: string[]; profiles: { fi
   const profiles: { file: string; name: string }[] = []
   for (const utility of utilities) {
     try {
-      const { profile } = await utility.connection.invoke('Profiler.stop')
+      const { profile } = await utility.connection.invoke<{ readonly profile: unknown }>('Profiler.stop')
       writeFileSync(join(directory, utility.file), JSON.stringify(profile), { flag: 'wx' })
       profiles.push({ file: utility.file, name: utility.name })
     } catch (error) {

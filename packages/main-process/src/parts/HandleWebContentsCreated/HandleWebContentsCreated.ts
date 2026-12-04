@@ -12,16 +12,16 @@ const handleWebContentsWindowOpen = ({ url }: { url: string }) => {
 }
 
 /**
- *
- * @param {*} event
- * @param {Electron.WebContents} webContents
- */
+
+@param {*} event
+@param {Electron.WebContents} webContents
+*/
 export const handleWebContentsCreated = (event, webContents: Electron.WebContents) => {
   /**
-   *
-   * @param {import('electron').Event<import('electron').WebContentsWillNavigateEventParams>} event
-   * @returns
-   */
+
+  @param {import('electron').Event<import('electron').WebContentsWillNavigateEventParams>} event
+  @returns
+  */
   const handleWebContentsNavigate = (event) => {
     if (ShouldAllowNavigation.shouldAllowNavigation(webContents.id)) {
       return
@@ -30,6 +30,5 @@ export const handleWebContentsCreated = (event, webContents: Electron.WebContent
     event.preventDefault()
   }
   webContents.on(ElectronWebContentsEventType.WillNavigate, handleWebContentsNavigate)
-  // @ts-ignore
-  webContents.setWindowOpenHandler(handleWebContentsWindowOpen)
+  webContents.setWindowOpenHandler(handleWebContentsWindowOpen as Parameters<typeof webContents.setWindowOpenHandler>[0])
 }

@@ -27,7 +27,7 @@ interface RuntimeEvaluateResult {
 
 interface ElectronDebugger {
   isAttached(): boolean
-  sendCommand(method: string, parameters?: unknown, sessionId?: string): Promise<any>
+  sendCommand(method: string, parameters?: unknown, sessionId?: string): Promise<unknown>
 }
 
 export interface WorkerMemoryUsage {
