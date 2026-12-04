@@ -17,35 +17,28 @@ const electron = await import('electron')
 const ElectronNetLog = await import('../src/parts/ElectronNetLog/ElectronNetLog.ts')
 
 test('startLogging - error', async () => {
-  // @ts-expect-error
-  electron.netLog.startLogging.mockImplementation(() => {
+  jest.mocked(electron.netLog.startLogging).mockImplementation(() => {
     throw new TypeError('x is not a function')
   })
-  // @ts-ignore
-  await expect(ElectronNetLog.startLogging()).rejects.toThrow(new TypeError('x is not a function'))
+  await expect(ElectronNetLog.startLogging(undefined as unknown as string)).rejects.toThrow(new TypeError('x is not a function'))
 })
 
 test('startLogging', async () => {
-  // @ts-expect-error
-  electron.netLog.startLogging.mockImplementation(async () => {
-    return true
-  })
+  jest.mocked(electron.netLog.startLogging).mockResolvedValue()
   await ElectronNetLog.startLogging('/test/log.txt')
   expect(electron.netLog.startLogging).toHaveBeenCalledTimes(1)
   expect(electron.netLog.startLogging).toHaveBeenCalledWith('/test/log.txt')
 })
 
 test('stopLogging - error', async () => {
-  // @ts-expect-error
-  electron.netLog.stopLogging.mockImplementation(async () => {
+  jest.mocked(electron.netLog.stopLogging).mockImplementation(async () => {
     throw new TypeError('x is not a function')
   })
   await expect(ElectronNetLog.stopLogging()).rejects.toThrow(new TypeError('x is not a function'))
 })
 
 test('stopLogging', async () => {
-  // @ts-expect-error
-  electron.netLog.stopLogging.mockImplementation(() => {})
+  jest.mocked(electron.netLog.stopLogging).mockResolvedValue()
   await ElectronNetLog.stopLogging()
   expect(electron.netLog.stopLogging).toHaveBeenCalledTimes(1)
   expect(electron.netLog.stopLogging).toHaveBeenCalledWith()

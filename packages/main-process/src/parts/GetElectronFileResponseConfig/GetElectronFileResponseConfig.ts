@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs'
+import type { SerializedRequest } from '../SerializeRequest/SerializeRequest.ts'
 import { getAbsolutePath } from '../GetAbsolutePath/GetAbsolutePath.ts'
 import { getActualPath } from '../GetActualPath/GetActualPath.ts'
 import { getElectronFileResponseIpc } from '../GetElectronFileResponseIpc/GetElectronFileResponseIpc.ts'
@@ -7,9 +8,8 @@ import { getNotFoundResponse } from '../GetNotFoundResponse/GetNotFoundResponse.
 import { getOrCreateConfig } from '../GetOrCreateConfig/GetOrCreateConfig.ts'
 import { getRelativePath } from '../GetRelativePath/GetRelativePath.ts'
 
-export const getElectronFileResponseConfig = async (url: string, request: any): Promise<Response> => {
-  const parsedConfig = getOrCreateConfig()
-  const { files, headers } = parsedConfig
+export const getElectronFileResponseConfig = async (url: string, request: SerializedRequest): Promise<Response> => {
+  const { files, headers } = getOrCreateConfig()
   const relative = getRelativePath(url)
   if (relative.startsWith('/remote')) {
     return getElectronFileResponseIpc(url, request)

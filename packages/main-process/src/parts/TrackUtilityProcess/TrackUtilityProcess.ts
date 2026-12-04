@@ -1,7 +1,8 @@
+import type { UtilityProcess } from 'electron'
 import * as FormatUtilityProcessName from '../FormatUtilityProcessName/FormatUtilityProcessName.ts'
 import * as UtilityProcessState from '../UtilityProcessState/UtilityProcessState.ts'
 
-export const trackUtilityProcess = (rawIpc: any, name: string): void => {
+export const trackUtilityProcess = (rawIpc: UtilityProcess | undefined, name: string): void => {
   if (!rawIpc?.pid) {
     return
   }

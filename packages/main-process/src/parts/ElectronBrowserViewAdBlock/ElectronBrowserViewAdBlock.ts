@@ -1,5 +1,3 @@
-// @ts-ignore
-import * as Electron from 'electron'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import * as ElectronResourceType from '../ElectronResourceType/ElectronResourceType.ts'
@@ -118,20 +116,12 @@ const getBeforeRequestResponse = (details) => {
 }
 
 /**
- *
- * @param {Electron.OnBeforeRequestListenerDetails } details
- * @param {(response: globalThis.Electron.CallbackResponse) => void} callback
- */
+
+@param {Electron.OnBeforeRequestListenerDetails } details
+@param {(response: globalThis.Electron.CallbackResponse) => void} callback
+*/
 export const handleBeforeRequest = (details, callback) => {
   const response = getBeforeRequestResponse(details)
-  // @ts-ignore
-  if (!response.cancel && details.resourceType === ElectronResourceType.Xhr) {
-    // console.log({
-    //   resourceType: details.resourceType,
-    //   url: details.url,
-    //   method: details.method,
-    // })
-  }
   callback(response)
 }
 
@@ -141,9 +131,8 @@ export const filter = {
 }
 
 /**
- *
- * @param {Electron.WebContents} webContents
- */
+@param {Electron.WebContents} webContents
+*/
 export const enableForWebContents = (webContents) => {
   const handleDidNavigate = () => {
     const resourcesPath = join(Root.root, 'packages', 'main-process', 'src', 'parts', 'ElectronBrowserViewAdBlock')

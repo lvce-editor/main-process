@@ -24,7 +24,7 @@ const setup = () => {
     isLoadingMainFrame: () => false,
     on: jest.fn<(event: string, listener: () => void) => void>(),
   }
-  jest.mocked(ViewState.get).mockReturnValue({ view: { webContents: contents } })
+  jest.mocked(ViewState.get).mockReturnValue({ view: { webContents: contents } } as unknown as ReturnType<typeof ViewState.get>)
   return contents
 }
 

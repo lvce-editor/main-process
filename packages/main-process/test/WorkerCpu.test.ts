@@ -1,7 +1,7 @@
 import { expect, jest, test } from '@jest/globals'
 
-const getThreads = jest.fn<(...args: any[]) => Promise<ReadonlyMap<string, { pid: number; tid: number }>>>()
-const readFile = jest.fn<(...args: any[]) => Promise<string>>()
+const getThreads = jest.fn<(...args: unknown[]) => Promise<ReadonlyMap<string, { pid: number; tid: number }>>>()
+const readFile = jest.fn<(...args: unknown[]) => Promise<string>>()
 const promisify = jest.fn(() => async () => ({ stdout: '100' }))
 
 jest.unstable_mockModule('node:fs/promises', () => ({ readFile }))

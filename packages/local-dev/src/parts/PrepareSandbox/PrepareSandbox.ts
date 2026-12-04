@@ -6,10 +6,10 @@ import * as GetStaticAssetRoot from '../GetStaticAssetRoot/GetStaticAssetRoot.ts
 import * as GetWorkspaceRoot from '../GetWorkspaceRoot/GetWorkspaceRoot.ts'
 import * as PatchSandboxBundles from '../PatchSandboxBundles/PatchSandboxBundles.ts'
 
-const runCommand = async (command, args, cwd) => {
+const runCommand = async (args: readonly string[], cwd: string) => {
   const { spawn } = await import('node:child_process')
   await new Promise((resolve, reject) => {
-    const child = spawn(command, [...args], {
+    const child = spawn('npm', [...args], {
       cwd,
       stdio: 'inherit',
     })
@@ -19,7 +19,7 @@ const runCommand = async (command, args, cwd) => {
         resolve(undefined)
         return
       }
-      reject(new Error(`${command} ${args.join(' ')} failed with exit code ${code}`))
+      reject(new Error(`npm ${args.join(' ')} failed with exit code ${code}`))
     })
   })
 }
@@ -85,14 +85,14 @@ const ensureSandboxDependencies = async (sandboxRoot) => {
   const packageLockPath = join(sandboxRoot, 'package-lock.json')
   const nodeModulesPath = join(sandboxRoot, 'node_modules')
   if (!existsSync(packageLockPath)) {
-    await runCommand('npm', ['install', '--package-lock-only'], sandboxRoot)
+    await runCommand(['install', '--package-lock-only'], sandboxRoot)
   }
   if (!existsSync(nodeModulesPath)) {
-    await runCommand('npm', ['ci'], sandboxRoot)
+    await runCommand(['ci'], sandboxRoot)
     return
   }
   if (!existsSync(getElectronDistPath(sandboxRoot))) {
-    await runCommand('npm', ['rebuild', 'electron'], sandboxRoot)
+    await runCommand(['rebuild', 'electron'], sandboxRoot)
   }
 }
 
@@ -139,7 +139,7 @@ export const prepareSandbox = async ({ build, lvceVersion }) => {
   const localDistRoot = getLocalDistRoot()
 
   if (build) {
-    await runCommand('npm', ['run', 'build'], GetWorkspaceRoot.workspaceRoot)
+    await runCommand(['run', 'build'], GetWorkspaceRoot.workspaceRoot)
   }
 
   const localPackageJson = await readJson(join(localDistRoot, 'package.json'))

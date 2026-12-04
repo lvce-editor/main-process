@@ -11,11 +11,9 @@ test('new WindowLoadError', () => {
 
 test('new WindowLoadError - error with code', () => {
   const error = new Error('Failed to load')
-  // @ts-ignore
-  error.code = 'ERR_CONNECTION_REFUSED'
+  Object.assign(error, { code: 'ERR_CONNECTION_REFUSED' })
   const windowLoadError = new WindowLoadError(error, 'https://example.com')
   expect(windowLoadError.message).toBe('Failed to load url https://example.com: Failed to load')
   expect(windowLoadError.name).toBe('WindowLoadError')
-  // @ts-ignore
-  expect(windowLoadError.code).toBe('ERR_CONNECTION_REFUSED')
+  expect(windowLoadError).toMatchObject({ code: 'ERR_CONNECTION_REFUSED' })
 })

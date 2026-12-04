@@ -44,7 +44,7 @@ beforeEach(async () => {
       }
     }
     if (command.endsWith('codesign')) {
-      if (args[0] === '--verify' && !signatureValid) {
+      if (!signatureValid && args[0] === '--verify') {
         throw new Error('invalid signature')
       }
       return { stderr: `TeamIdentifier=${args.at(-1) === appPath ? 'TEAM123' : nextTeam}`, stdout: '' }

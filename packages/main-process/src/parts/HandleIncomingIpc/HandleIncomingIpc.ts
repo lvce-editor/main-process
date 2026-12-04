@@ -11,6 +11,5 @@ export const handleIncomingIpc = async (ipcId, handle, message) => {
   Assert.number(ipcId)
   const module = HandleIpcModule.getModule(ipcId)
   const { response, target } = await getIpcAndResponse(module, handle, message)
-  // @ts-ignore
   await ApplyIncomingIpcResponse.applyIncomingIpcResponse(target, response)
 }

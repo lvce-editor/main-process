@@ -8,7 +8,9 @@ export const targetMessagePort = async (messagePort, message) => {
   Assert.string(message.name)
   const formattedName = FormatUtilityProcessName.formatUtilityProcessName(message.name)
   const utilityProcess = UtilityProcessState.getByName(formattedName)
-  const utilityProcessIpc = IpcParentWithElectronUtilityProcess.wrap(utilityProcess)
+  const utilityProcessIpc = IpcParentWithElectronUtilityProcess.wrap(
+    utilityProcess as unknown as Parameters<typeof IpcParentWithElectronUtilityProcess.wrap>[0],
+  )
   return utilityProcessIpc
 }
 

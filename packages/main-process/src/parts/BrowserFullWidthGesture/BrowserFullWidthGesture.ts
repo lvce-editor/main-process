@@ -25,10 +25,12 @@ export const listen = (window: BrowserWindow, rpc: Rpc): (() => void) => {
     heldControls.clear()
     clearTimeout(holdTimer)
     holdTimer = undefined
-    if (pending) {
-      clearImmediate(pending)
-      pending = undefined
+    if (!pending) {
+      return
     }
+
+    clearImmediate(pending)
+    pending = undefined
   }
   const attachContents = (contents: WebContents): void => {
     if (disposers.has(contents)) {
@@ -49,7 +51,7 @@ export const listen = (window: BrowserWindow, rpc: Rpc): (() => void) => {
           holdTimer = undefined
           return
         }
-        if (input.type !== 'keyDown' || input.isAutoRepeat || wasHeld) return
+        if (wasHeld || input.type !== 'keyDown' || input.isAutoRepeat) return
         holdTimer = setTimeout(() => {
           holdTimer = undefined
           if (enabled && !contents.isDestroyed() && contents.isFocused() && window.isFocused()) {

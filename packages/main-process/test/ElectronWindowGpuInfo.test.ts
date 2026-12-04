@@ -1,24 +1,20 @@
 import { beforeEach, expect, jest, test } from '@jest/globals'
 import EventEmitter from 'node:events'
 
-const browserWindows: any[] = []
+const browserWindows: MockBrowserWindow[] = []
 
-jest.unstable_mockModule('electron', () => {
-  class BrowserWindow extends EventEmitter {
-    focus = jest.fn()
-    loadURL = jest.fn()
-    setMenuBarVisibility = jest.fn()
+class MockBrowserWindow extends EventEmitter {
+  focus = jest.fn()
+  loadURL = jest.fn()
+  setMenuBarVisibility = jest.fn()
 
-    constructor(public readonly options: Electron.BrowserWindowConstructorOptions) {
-      super()
-      browserWindows.push(this)
-    }
+  constructor(public readonly options: Electron.BrowserWindowConstructorOptions) {
+    super()
+    browserWindows.push(this)
   }
+}
 
-  return {
-    BrowserWindow,
-  }
-})
+jest.unstable_mockModule('electron', () => ({ BrowserWindow: MockBrowserWindow }))
 
 const ElectronWindowGpuInfo = await import('../src/parts/ElectronWindowGpuInfo/ElectronWindowGpuInfo.ts')
 

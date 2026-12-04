@@ -9,7 +9,7 @@ export const getLogFileName = (windowId: number, now: number = Date.now()): stri
   return `${windowId}/${timestamp}.txt`
 }
 
-export const formatMessage = ({ level, lineNumber, message, sourceId }: WebContentsConsoleMessageEventParams): string => {
+export const formatMessage = ({ level, lineNumber, message, sourceId }: Omit<WebContentsConsoleMessageEventParams, 'frame'>): string => {
   return JSON.stringify({
     category: 'Window',
     level,
@@ -20,11 +20,7 @@ export const formatMessage = ({ level, lineNumber, message, sourceId }: WebConte
   })
 }
 
-export const addListener = (
-  windowId: number,
-  webContents: WebContents,
-  logger: Logger = createFileLogger(getLogFileName(windowId)),
-): void => {
+export const addListener = (windowId: number, webContents: WebContents, logger: Logger = createFileLogger(getLogFileName(windowId))): void => {
   webContents.on('console-message', (event) => {
     logger.log(formatMessage(event))
   })

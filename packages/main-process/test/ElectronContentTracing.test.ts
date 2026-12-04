@@ -35,8 +35,7 @@ const electron = await import('electron')
 const ElectronContentTracing = await import('../src/parts/ElectronContentTracing/ElectronContentTracing.ts')
 
 test('startRecording - error', async () => {
-  // @ts-expect-error
-  electron.contentTracing.startRecording.mockImplementation(async () => {
+  jest.mocked(electron.contentTracing.startRecording).mockImplementation(async () => {
     throw new TypeError('x is not a function')
   })
   await expect(async () =>
@@ -47,10 +46,7 @@ test('startRecording - error', async () => {
 })
 
 test('startRecording', async () => {
-  // @ts-expect-error
-  electron.contentTracing.startRecording.mockImplementation(() => {
-    return 'encrypted'
-  })
+  jest.mocked(electron.contentTracing.startRecording).mockResolvedValue()
   await ElectronContentTracing.startRecording({
     included_categories: ['*'],
   })
@@ -61,8 +57,8 @@ test('startRecording', async () => {
 })
 
 test('stopRecording - creates cache directory and saves readable trace', async () => {
-  // @ts-expect-error
-  electron.contentTracing.stopRecording.mockImplementation(async (path) => {
+  jest.mocked(electron.contentTracing.stopRecording).mockImplementation(async (path) => {
+    if (!path) throw new Error('Expected a trace path')
     await writeFile(path, '{"traceEvents":[]}')
     return path
   })
@@ -76,8 +72,8 @@ test('stopRecording - creates cache directory and saves readable trace', async (
 })
 
 test('stopRecording - repeated recordings use distinct files', async () => {
-  // @ts-expect-error
-  electron.contentTracing.stopRecording.mockImplementation(async (path) => {
+  jest.mocked(electron.contentTracing.stopRecording).mockImplementation(async (path) => {
+    if (!path) throw new Error('Expected a trace path')
     await writeFile(path, '{"traceEvents":[]}')
     return path
   })
@@ -100,8 +96,7 @@ test('stopRecording - directory creation error', async () => {
 })
 
 test('stopRecording - Electron error', async () => {
-  // @ts-expect-error
-  electron.contentTracing.stopRecording.mockImplementation(async () => {
+  jest.mocked(electron.contentTracing.stopRecording).mockImplementation(async () => {
     throw new TypeError('trace write failed')
   })
 

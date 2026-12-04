@@ -5,7 +5,7 @@ import * as KeyCode from '../KeyCode/KeyCode.ts'
 
 export const attach = (webContents: WebContents): void => {
   webContents.ipc.on('browser-period-keybinding', (event) => {
-    const enabled = (ElectronWebContentsViewState.getFallthroughKeyBindings() as readonly number[]).includes(KeyCode.Period)
+    const enabled = (ElectronWebContentsViewState.getFallthroughKeyBindings()).includes(KeyCode.Period)
     event.returnValue = enabled
     if (enabled) {
       ElectronWebContentsViewIpc.send(webContents.id, 'ElectronBrowserView.handleKeyBinding', webContents.id, KeyCode.Period)

@@ -48,15 +48,15 @@ export const parseWindowState = (content: string): WindowState | undefined => {
     }
     const { height, maximized, width } = value
     if (
+      typeof maximized !== 'boolean' ||
+      typeof height !== 'number' ||
       typeof width !== 'number' ||
       !Number.isFinite(width) ||
       width <= 0 ||
       width > maximumDimension ||
-      typeof height !== 'number' ||
       !Number.isFinite(height) ||
       height <= 0 ||
-      height > maximumDimension ||
-      typeof maximized !== 'boolean'
+      height > maximumDimension
     ) {
       return undefined
     }

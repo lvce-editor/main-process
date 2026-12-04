@@ -17,8 +17,7 @@ const electron = await import('electron')
 const ElectronPowerSaveBlocker = await import('../src/parts/ElectronPowerSaveBlocker/ElectronPowerSaveBlocker.ts')
 
 test('start', () => {
-  // @ts-expect-error
-  electron.powerSaveBlocker.start.mockImplementation(() => {
+  jest.mocked(electron.powerSaveBlocker.start).mockImplementation(() => {
     return 1
   })
   expect(ElectronPowerSaveBlocker.start('prevent-app-suspension')).toBe(1)
@@ -27,24 +26,21 @@ test('start', () => {
 })
 
 test('start - error', () => {
-  // @ts-expect-error
-  electron.powerSaveBlocker.start.mockImplementation(() => {
+  jest.mocked(electron.powerSaveBlocker.start).mockImplementation(() => {
     throw new TypeError('x is not a function')
   })
   expect(() => ElectronPowerSaveBlocker.start('prevent-app-suspension')).toThrow(new TypeError('x is not a function'))
 })
 
 test('stop', () => {
-  // @ts-expect-error
-  electron.powerSaveBlocker.stop.mockImplementation(() => {})
+  jest.mocked(electron.powerSaveBlocker.stop).mockReturnValue(true)
   ElectronPowerSaveBlocker.stop(1)
   expect(electron.powerSaveBlocker.stop).toHaveBeenCalledTimes(1)
   expect(electron.powerSaveBlocker.stop).toHaveBeenCalledWith(1)
 })
 
 test('stop - error', () => {
-  // @ts-expect-error
-  electron.powerSaveBlocker.stop.mockImplementation(() => {
+  jest.mocked(electron.powerSaveBlocker.stop).mockImplementation(() => {
     throw new TypeError('x is not a function')
   })
   expect(() => {

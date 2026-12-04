@@ -1,8 +1,7 @@
 import type { BrowserWindow, Rectangle } from 'electron'
 
-type WindowSize = Pick<Rectangle, 'height' | 'width'>
-
 export const limitRestoredWindowSize = (window: BrowserWindow): void => {
+  type WindowSize = Pick<Rectangle, 'height' | 'width'>
   let maximizedSize: WindowSize | undefined
   let restoreLimit: WindowSize | undefined
 

@@ -8,7 +8,7 @@ export const parseSetting = (content: string): boolean => {
   try {
     const errors: ParseError[] = []
     const settings = parse(content, errors, { allowTrailingComma: true })
-    return Boolean(errors.length === 0 && settings && typeof settings === 'object' && settings[settingKey] === true)
+    return Boolean(settings && typeof settings === 'object' && errors.length === 0 && settings[settingKey] === true)
   } catch {
     // Invalid settings should not prevent the application from starting.
     return false

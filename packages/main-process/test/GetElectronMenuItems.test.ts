@@ -4,12 +4,12 @@ import { getElectronMenuItems } from '../src/parts/GetElectronMenuItems/GetElect
 test('editing actions retain their originating web contents and stop after disposal', () => {
   const contents = { cut: jest.fn(), isDestroyed: jest.fn(() => false) }
   const click = jest.fn()
-  const [item] = getElectronMenuItems([{ label: 'Cut', role: 'cut' }], click, contents as any)
+  const [item] = getElectronMenuItems([{ label: 'Cut', role: 'cut' }], click, contents as unknown as Parameters<typeof getElectronMenuItems>[2])
   expect(item.role).toBeUndefined()
-  item.click?.({ label: 'Cut' } as any, undefined, {})
+  item.click?.({ label: 'Cut' } as unknown as Parameters<typeof item.click>[0], undefined, {})
   expect(contents.cut).toHaveBeenCalledTimes(1)
   contents.isDestroyed.mockReturnValue(true)
-  item.click?.({ label: 'Cut' } as any, undefined, {})
+  item.click?.({ label: 'Cut' } as unknown as Parameters<typeof item.click>[0], undefined, {})
   expect(contents.cut).toHaveBeenCalledTimes(1)
 })
 

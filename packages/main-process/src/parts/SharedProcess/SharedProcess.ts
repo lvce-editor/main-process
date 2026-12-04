@@ -2,9 +2,14 @@ import * as IpcChildType from '../IpcChildType/IpcChildType.ts'
 import * as LaunchSharedProcess from '../LaunchSharedProcess/LaunchSharedProcess.ts'
 import * as SharedProcessState from '../SharedProcessState/SharedProcessState.ts'
 
-export const getOrCreate = async ({ env = {}, method }): Promise<any> => {
+export const getOrCreate = async ({
+  env = {},
+  method,
+}: {
+  readonly env?: NodeJS.ProcessEnv
+  readonly method: number
+}): ReturnType<typeof LaunchSharedProcess.launchSharedProcess> => {
   if (!SharedProcessState.state.promise) {
-    // @ts-ignore
     SharedProcessState.state.promise = LaunchSharedProcess.launchSharedProcess({ env, method })
   }
   return SharedProcessState.state.promise

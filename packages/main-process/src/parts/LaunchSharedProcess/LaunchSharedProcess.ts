@@ -46,18 +46,13 @@ export const launchSharedProcess = async ({ env = {}, method }) => {
     execArgv,
     name: 'shared-process',
     path: sharedProcessPath,
-    // @ts-ignore
     requiresSocket: RequiresSocket.requiresSocket,
   })
 
-  // @ts-ignore
   const sharedProcess = sharedProcessRpc.ipc
-  // @ts-ignore
   sharedProcess._rawIpc.on('error', handleChildError)
-  // @ts-ignore
   sharedProcess._rawIpc.on('exit', handleChildExit)
-  // @ts-ignore
-  sharedProcess._rawIpc.on('disconnect', handleChildDisconnect)
+  ;(sharedProcess._rawIpc as NodeJS.EventEmitter).on('disconnect', handleChildDisconnect)
 
   // create secondary ipc to support transferring objects
   // from shared process to main process

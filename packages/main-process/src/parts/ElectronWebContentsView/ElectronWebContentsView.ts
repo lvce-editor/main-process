@@ -47,26 +47,19 @@ const attachEventListenersToWebContents = (webContentsId, webContents, browserWi
       }
     }
     const wrappedListener = (...args) => {
-      // @ts-ignore
       const createWindow = (options: Electron.WebContentsViewConstructorOptions, url: string, disposition: string): Electron.WebContents => {
         const connectionId = ElectronWebContentsViewState.getConnectionId(webContentsId)
         const view = createWebContentsViewForWindow(browserWindow, options, connectionId)
-        ElectronWebContentsViewIpc.send(
-          webContentsId,
-          'ElectronBrowserView.handleWindowOpen',
-          webContentsId,
-          view.webContents.id,
-          url,
-          disposition,
-        )
+        ElectronWebContentsViewIpc.send(webContentsId, 'ElectronBrowserView.handleWindowOpen', webContentsId, view.webContents.id, url, disposition)
         // Link-created tabs have no supplied contents or pending navigation, unlike scripted popups.
         if (!options.webContents) {
           void view.webContents.loadURL(url).catch(console.error)
         }
         return view.webContents
       }
-      // @ts-ignore Electron event handlers have different argument tuples
-      const handlerResult = value.handler(...args, webContentsId, webContents, createWindow)
+      // Each native event supplies the argument tuple of its own handler.
+      const handler = value.handler as (...args: readonly unknown[]) => ReturnType<typeof value.handler>
+      const handlerResult = handler(...args, webContentsId, webContents, createWindow)
       if (handlerResult instanceof Promise) {
         return handleAsyncResult(handlerResult)
       }
@@ -80,7 +73,7 @@ const attachEventListenersToWebContents = (webContentsId, webContents, browserWi
 const createWebContentsViewForWindow = (
   browserWindow: Electron.BrowserWindow,
   options: Electron.WebContentsViewConstructorOptions = {},
-  connectionId = undefined,
+  connectionId?: number,
 ): Electron.WebContentsView => {
   const view = new WebContentsView({
     // Electron's popup contents carry the opener relationship and pending navigation.

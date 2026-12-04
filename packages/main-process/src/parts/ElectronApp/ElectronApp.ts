@@ -12,7 +12,7 @@ export const whenReady = () => {
   return app.whenReady()
 }
 
-export const appendCommandLineSwitch = (commandLineSwitch, value) => {
+export const appendCommandLineSwitch = (commandLineSwitch: string, value?: string) => {
   app.commandLine.appendSwitch(commandLineSwitch, value)
 }
 

@@ -1,7 +1,12 @@
 // Runs only in an isolated world of the top-level page. No page message or IPC bridge is exposed.
 const worldId = 1004
 
-export const capture = async (webContents: Electron.WebContents, token: string, href: string, includePassword: boolean): Promise<any> => {
+export const capture = async (
+  webContents: Electron.WebContents,
+  token: string,
+  href: string,
+  includePassword: boolean,
+): Promise<{ readonly username: string; readonly password: string } | null> => {
   return webContents.executeJavaScriptInIsolatedWorld(worldId, [
     {
       code: `(() => {

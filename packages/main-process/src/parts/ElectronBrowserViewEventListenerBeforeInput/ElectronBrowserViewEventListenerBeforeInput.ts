@@ -14,10 +14,10 @@ export const detach = (webContents, listener): void => {
   webContents.off(ElectronWebContentsEventType.BeforeInputEvent, listener)
 }
 
-export const handler = (event, input, webContentsId): any => {
+export const handler = (event, input, webContentsId): { messages: [string, number][]; result: undefined } => {
   // The page preload decides whether a period targets editable content.
   const isPeriod = input.key === '.' && !input.control && !input.meta && !input.alt && !input.shift
-  if (input.type !== ElectronInputType.KeyDown || isPeriod) {
+  if (isPeriod || input.type !== ElectronInputType.KeyDown) {
     return {
       messages: [],
       result: undefined,
@@ -33,7 +33,6 @@ export const handler = (event, input, webContentsId): any => {
   }
   const falltroughKeyBindings = ElectronWebContentsViewState.getFallthroughKeyBindings()
   const identifier = GetKeyBindingIdentifier.getKeyBindingIdentifier(input)
-  // @ts-ignore
   const matches = falltroughKeyBindings.includes(identifier)
   if (matches) {
     event.preventDefault()

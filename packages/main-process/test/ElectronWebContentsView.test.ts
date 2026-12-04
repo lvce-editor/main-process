@@ -145,7 +145,7 @@ test('disposeWebContentsView removes and closes the view', () => {
     },
     isDestroyed: () => false,
   }
-  ElectronWebContentsViewState.add(1, browserWindow, view)
+  ElectronWebContentsViewState.add(1, browserWindow as unknown as Electron.BrowserWindow, view as unknown as Electron.WebContentsView)
 
   ElectronWebContentsView.disposeWebContentsView(1)
 
@@ -179,7 +179,7 @@ test.each([null, { isDestroyed: () => true }])(
 )
 
 test('repeated restoration reuses the attached native view without changing its page or presentation', async () => {
-  ElectronWebContentsViewState.add(1, browserWindow, view)
+  ElectronWebContentsViewState.add(1, browserWindow as unknown as Electron.BrowserWindow, view as unknown as Electron.WebContentsView)
   windowFromId.mockReturnValue(browserWindow)
 
   await expect(ElectronWebContentsView.createWebContentsView(1, 7)).resolves.toBe(1)
@@ -194,7 +194,7 @@ test('repeated restoration reuses the attached native view without changing its 
 })
 
 test('restoration rejects a native view owned by another window', async () => {
-  ElectronWebContentsViewState.add(1, browserWindow, view)
+  ElectronWebContentsViewState.add(1, browserWindow as unknown as Electron.BrowserWindow, view as unknown as Electron.WebContentsView)
   windowFromId.mockReturnValue({ isDestroyed: () => false })
 
   await expect(ElectronWebContentsView.createWebContentsView(1, 8)).rejects.toThrow('another window')
@@ -211,7 +211,11 @@ test('a missing restore ID creates a new native view for an ordinary reload', as
 })
 
 test('a destroyed restore target is replaced', async () => {
-  ElectronWebContentsViewState.add(2, browserWindow, { webContents: { isDestroyed: () => true } })
+  ElectronWebContentsViewState.add(
+    2,
+    browserWindow as unknown as Electron.BrowserWindow,
+    { webContents: { isDestroyed: () => true } } as unknown as Electron.WebContentsView,
+  )
   windowFromId.mockReturnValue(browserWindow)
 
   await expect(ElectronWebContentsView.createWebContentsView(2, 7)).resolves.toBe(1)
@@ -229,7 +233,7 @@ test.each([false, true])('disposes a guest after its owner is destroyed (guest d
     },
     isDestroyed: () => true,
   }
-  ElectronWebContentsViewState.add(1, owner, view)
+  ElectronWebContentsViewState.add(1, owner as unknown as Electron.BrowserWindow, view as unknown as Electron.WebContentsView)
   ElectronWebContentsView.disposeWebContentsView(1)
   expect(close).toHaveBeenCalledTimes(guestDestroyed ? 0 : 1)
   expect(ElectronWebContentsViewState.get(1)).toBeUndefined()

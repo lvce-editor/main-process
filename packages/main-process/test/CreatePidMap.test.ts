@@ -16,7 +16,7 @@ jest.unstable_mockModule('electron', () => {
   }
 })
 
-const getWebContentsViews = jest.fn((): readonly any[] => [])
+const getWebContentsViews = jest.fn((): readonly unknown[] => [])
 
 jest.unstable_mockModule('../src/parts/ElectronWebContentsViewState/ElectronWebContentsViewState.ts', () => ({
   getAll: getWebContentsViews,
@@ -32,8 +32,7 @@ beforeEach(() => {
 })
 
 test('createPidMap - detect chrome devtools', () => {
-  // @ts-expect-error
-  electron.BrowserWindow.getAllWindows.mockImplementation(() => {
+  jest.mocked(electron.BrowserWindow.getAllWindows).mockImplementation(() => {
     return [
       {
         webContents: {
@@ -47,14 +46,13 @@ test('createPidMap - detect chrome devtools', () => {
           },
         },
       },
-    ]
+    ] as unknown as Electron.BrowserWindow[]
   })
   expect(CreatePidMap.createPidMap()).toEqual({ 123: 'renderer', 200_152: 'chrome-devtools' })
 })
 
 test('createPidMap - detect renderer', () => {
-  // @ts-expect-error
-  electron.BrowserWindow.getAllWindows.mockImplementation(() => {
+  jest.mocked(electron.BrowserWindow.getAllWindows).mockImplementation(() => {
     return [
       {
         webContents: {
@@ -63,7 +61,7 @@ test('createPidMap - detect renderer', () => {
           },
         },
       },
-    ]
+    ] as unknown as Electron.BrowserWindow[]
   })
   expect(CreatePidMap.createPidMap()).toEqual({
     200_152: 'renderer',
@@ -71,16 +69,14 @@ test('createPidMap - detect renderer', () => {
 })
 
 test('createPidMap - unknown renderer', () => {
-  // @ts-expect-error
-  electron.BrowserWindow.getAllWindows.mockImplementation(() => {
+  jest.mocked(electron.BrowserWindow.getAllWindows).mockImplementation(() => {
     return []
   })
   expect(CreatePidMap.createPidMap()).toEqual({})
 })
 
 test('createPidMap - web contents view with hostname', () => {
-  // @ts-expect-error
-  electron.BrowserWindow.getAllWindows.mockReturnValue([])
+  jest.mocked(electron.BrowserWindow.getAllWindows).mockReturnValue([])
   getWebContentsViews.mockReturnValue([
     {
       view: {
@@ -102,8 +98,7 @@ test('createPidMap - web contents view with hostname', () => {
 })
 
 test('createPidMap - web contents view without hostname', () => {
-  // @ts-expect-error
-  electron.BrowserWindow.getAllWindows.mockReturnValue([])
+  jest.mocked(electron.BrowserWindow.getAllWindows).mockReturnValue([])
   getWebContentsViews.mockReturnValue([
     {
       view: {
@@ -125,8 +120,7 @@ test('createPidMap - web contents view without hostname', () => {
 })
 
 test('createPidMap - utility process', () => {
-  // @ts-expect-error
-  electron.BrowserWindow.getAllWindows.mockReturnValue([])
+  jest.mocked(electron.BrowserWindow.getAllWindows).mockReturnValue([])
   UtilityProcessState.add(123, {}, 'file-system-process')
 
   expect(CreatePidMap.createPidMap()).toEqual({

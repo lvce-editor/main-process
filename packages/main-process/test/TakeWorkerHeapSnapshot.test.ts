@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 let attached = false
 let downloadsPath = ''
-let mockWindow: any
+let mockWindow: unknown
 let takeSnapshotError: Error | undefined
 
 const emitter = new EventEmitter()
@@ -19,13 +19,13 @@ const electronDebugger = {
     attached = false
   }),
   isAttached: jest.fn(() => attached),
-  off: jest.fn((event: string, listener: (...args: readonly any[]) => void) => {
+  off: jest.fn((event: string, listener: (...args: readonly unknown[]) => void) => {
     emitter.off(event, listener)
   }),
-  on: jest.fn((event: string, listener: (...args: readonly any[]) => void) => {
+  on: jest.fn((event: string, listener: (...args: readonly unknown[]) => void) => {
     emitter.on(event, listener)
   }),
-  sendCommand: jest.fn(async (method: string, _parameters?: any, sessionId?: string) => {
+  sendCommand: jest.fn(async (method: string, _parameters?: unknown, sessionId?: string) => {
     switch (method) {
       case 'HeapProfiler.enable':
         return {}

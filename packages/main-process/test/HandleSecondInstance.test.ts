@@ -28,8 +28,7 @@ afterEach(() => {
 })
 
 test('handleSecondInstance reuses the existing window when requested', async () => {
-  // @ts-ignore
-  ParseCliArgs.parseCliArgs.mockReturnValue({ _: ['/workspace'], reuse: true })
+  jest.mocked(ParseCliArgs.parseCliArgs).mockReturnValue({ _: ['/workspace'], reuse: true })
 
   await HandleSecondInstance.handleSecondInstance({}, [], '/home/test', ['/usr/bin/lvce', '-r', '/workspace'])
 
@@ -38,10 +37,8 @@ test('handleSecondInstance reuses the existing window when requested', async () 
 })
 
 test('handleSecondInstance opens a new window when reuse is unavailable', async () => {
-  // @ts-ignore
-  ParseCliArgs.parseCliArgs.mockReturnValue({ _: ['/workspace'], reuse: true })
-  // @ts-ignore
-  ReuseAppWindow.reuseAppWindow.mockResolvedValue(false)
+  jest.mocked(ParseCliArgs.parseCliArgs).mockReturnValue({ _: ['/workspace'], reuse: true })
+  jest.mocked(ReuseAppWindow.reuseAppWindow).mockResolvedValue(false)
 
   await HandleSecondInstance.handleSecondInstance({}, [], '/home/test', ['/usr/bin/lvce', '-r', '/workspace'])
 
@@ -49,8 +46,7 @@ test('handleSecondInstance opens a new window when reuse is unavailable', async 
 })
 
 test('handleSecondInstance opens a file in an existing window by default', async () => {
-  // @ts-ignore
-  ParseCliArgs.parseCliArgs.mockReturnValue({ _: ['/workspace/file.txt'] })
+  jest.mocked(ParseCliArgs.parseCliArgs).mockReturnValue({ _: ['/workspace/file.txt'] })
 
   await HandleSecondInstance.handleSecondInstance({}, [], '/home/test', ['/usr/bin/lvce', '/workspace/file.txt'])
 
@@ -59,10 +55,8 @@ test('handleSecondInstance opens a file in an existing window by default', async
 })
 
 test('handleSecondInstance starts normally when no existing window can open a file', async () => {
-  // @ts-ignore
-  ParseCliArgs.parseCliArgs.mockReturnValue({ _: ['/workspace/file.txt'] })
-  // @ts-ignore
-  ReuseAppWindow.openFileInAppWindow.mockResolvedValue(false)
+  jest.mocked(ParseCliArgs.parseCliArgs).mockReturnValue({ _: ['/workspace/file.txt'] })
+  jest.mocked(ReuseAppWindow.openFileInAppWindow).mockResolvedValue(false)
 
   await HandleSecondInstance.handleSecondInstance({}, [], '/home/test', ['/usr/bin/lvce', '/workspace/file.txt'])
 

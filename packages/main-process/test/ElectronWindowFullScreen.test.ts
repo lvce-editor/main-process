@@ -13,7 +13,10 @@ beforeEach(() => {
 })
 
 test('forwards enter and leave full screen events', () => {
-  ElectronWindowFullScreen.listen(browserWindow as any, rpc as any)
+  ElectronWindowFullScreen.listen(
+    browserWindow as unknown as Parameters<typeof ElectronWindowFullScreen.listen>[0],
+    rpc as unknown as Parameters<typeof ElectronWindowFullScreen.listen>[1],
+  )
 
   browserWindow.emit('enter-full-screen')
   browserWindow.emit('leave-full-screen')
@@ -23,7 +26,10 @@ test('forwards enter and leave full screen events', () => {
 })
 
 test('disposes full screen event listeners', () => {
-  const dispose = ElectronWindowFullScreen.listen(browserWindow as any, rpc as any)
+  const dispose = ElectronWindowFullScreen.listen(
+    browserWindow as unknown as Parameters<typeof ElectronWindowFullScreen.listen>[0],
+    rpc as unknown as Parameters<typeof ElectronWindowFullScreen.listen>[1],
+  )
 
   dispose()
   browserWindow.emit('enter-full-screen')

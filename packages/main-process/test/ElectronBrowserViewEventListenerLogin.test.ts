@@ -13,7 +13,7 @@ test('prevents the default login behavior and forwards a serializable challenge'
   const callback = jest.fn()
 
   const result = ElectronBrowserViewEventListenerLogin.handler(
-    event as any,
+    event as unknown as Parameters<typeof ElectronBrowserViewEventListenerLogin.handler>[0],
     {
       url: new URL('https://example.com/private'),
     },

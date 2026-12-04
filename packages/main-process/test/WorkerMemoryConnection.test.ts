@@ -12,7 +12,9 @@ const fixture = (initiallyAttached = false) => {
       attached = false
     }),
     isAttached: () => attached,
-    sendCommand: jest.fn<(...args: any[]) => Promise<any>>(async (method, params, sessionId) => {
+    sendCommand: jest.fn<
+      (method: string, params?: { readonly sessionId?: string; readonly targetId?: string }, sessionId?: string) => Promise<unknown>
+    >(async (method, params, sessionId) => {
       switch (method) {
         case 'Page.getFrameTree':
           return { frameTree: { frame: { id: 'frame' } } }
@@ -21,7 +23,7 @@ const fixture = (initiallyAttached = false) => {
         case 'Runtime.getHeapUsage':
           return { totalSize: 2048, usedSize: 1024 }
         case 'Target.attachToTarget':
-          return { sessionId: params.targetId === 'frame' ? 'frame-root' : `${params.targetId}-${++sequence}` }
+          return { sessionId: params?.targetId === 'frame' ? 'frame-root' : `${params?.targetId}-${++sequence}` }
         case 'Target.detachFromTarget':
         case 'Target.setAutoAttach':
           return {}
@@ -46,7 +48,7 @@ test('evaluates each name once and reuses sessions across batched heap queries',
   const { debuggerApi, webContents } = fixture()
   const connection = create(webContents)
   expect(await connection.execute('WorkerMemory.getTargets')).toEqual(['a', 'b'])
-  const sessions = (await connection.execute('WorkerMemory.attach', ['a', 'b'])) as any[]
+  const sessions = (await connection.execute('WorkerMemory.attach', ['a', 'b'])) as unknown[]
   expect(sessions).toEqual([
     { runtimeName: 'Worker a-1', sessionId: 'a-1', targetId: 'a' },
     { runtimeName: 'Worker b-2', sessionId: 'b-2', targetId: 'b' },
@@ -94,10 +96,10 @@ test('preserves a debugger attached by another feature', async () => {
 test('cleans up a target attachment that completes after the connection closes', async () => {
   const { debuggerApi, webContents } = fixture(true)
   const connection = create(webContents)
-  const pending = Promise.withResolvers<any>()
+  const pending = Promise.withResolvers<unknown>()
   const original = debuggerApi.sendCommand.getMockImplementation()!
   debuggerApi.sendCommand.mockImplementation(async (...args) =>
-    args[0] === 'Target.attachToTarget' && args[1].targetId === 'a' ? pending.promise : original(...args),
+    args[0] === 'Target.attachToTarget' && args[1]?.targetId === 'a' ? pending.promise : original(...args),
   )
   const request = connection.execute('WorkerMemory.attach', ['a'])
   await new Promise((resolve) => setImmediate(resolve))
