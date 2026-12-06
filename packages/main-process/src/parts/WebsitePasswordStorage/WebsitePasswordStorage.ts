@@ -13,14 +13,17 @@ export interface Credential {
 const path = join(Platform.configDir, 'website-passwords.json')
 let pending: Promise<unknown> = Promise.resolve()
 
-export const isAvailable = (): boolean => {
-  if (!ElectronSafeStorage.isEncryptionAvailable()) return false
+export const isAvailable = async (): Promise<boolean> => {
+  if (!(await ElectronSafeStorage.isEncryptionAvailable())) return false
   if (!Platform.isLinux) return true
-  return ['gnome_libsecret', 'kwallet', 'kwallet5', 'kwallet6'].includes(ElectronSafeStorage.getSelectedStorageBackend())
+  if (!['gnome_libsecret', 'kwallet', 'kwallet5', 'kwallet6'].includes(ElectronSafeStorage.getSelectedStorageBackend())) return false
+  // The selected backend can be a keyring that is unavailable at runtime, in which
+  // case Electron silently encrypts with a hardcoded fallback key.
+  return ElectronSafeStorage.isLinuxKeyringEncryption()
 }
 
-const requireAvailable = (): void => {
-  if (!isAvailable()) throw new Error('Website passwords require an available OS keyring.')
+const requireAvailable = async (): Promise<void> => {
+  if (!(await isAvailable())) throw new Error('Website passwords require an available OS keyring.')
 }
 
 export const getOrigin = (url: string): string => {
@@ -35,7 +38,7 @@ const exclusive = async <T>(operation: () => Promise<T>): Promise<T> => {
   pending = promise
   await previous
   try {
-    requireAvailable()
+    await requireAvailable()
     return await operation()
   } finally {
     resolve()
@@ -53,8 +56,8 @@ const read = async (): Promise<Credential[]> => {
   try {
     const envelope = JSON.parse(content)
     if (envelope.version !== 1 || typeof envelope.encrypted !== 'string') throw new Error('Invalid vault')
-    requireAvailable()
-    const records = JSON.parse(ElectronSafeStorage.decrypt(envelope.encrypted))
+    await requireAvailable()
+    const records = JSON.parse(await ElectronSafeStorage.decrypt(envelope.encrypted))
     if (
       !Array.isArray(records) ||
       records.some((entry) => typeof entry.username !== 'string' || typeof entry.password !== 'string' || getOrigin(entry.origin) !== entry.origin)
@@ -69,8 +72,8 @@ const read = async (): Promise<Credential[]> => {
 }
 
 const write = async (records: readonly Credential[], isCurrent: () => boolean): Promise<void> => {
-  requireAvailable()
-  const encrypted = ElectronSafeStorage.encrypt(JSON.stringify(records))
+  await requireAvailable()
+  const encrypted = await ElectronSafeStorage.encrypt(JSON.stringify(records))
   await mkdir(Platform.configDir, { recursive: true })
   const temporary = `${path}.${randomUUID()}.tmp`
   try {
@@ -81,7 +84,7 @@ const write = async (records: readonly Credential[], isCurrent: () => boolean): 
     } finally {
       await file.close()
     }
-    requireAvailable()
+    await requireAvailable()
     if (!isCurrent()) return
     await rename(temporary, path)
   } finally {

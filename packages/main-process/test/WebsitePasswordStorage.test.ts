@@ -5,10 +5,11 @@ import { join } from 'node:path'
 
 const directory = await fs.mkdtemp(join(tmpdir(), 'website-password-test-'))
 const path = join(directory, 'website-passwords.json')
-const available = jest.fn(() => true)
+const available = jest.fn(async () => true)
+const keyring = jest.fn(async () => true)
 const backend = jest.fn(() => 'gnome_libsecret')
-const encrypt = jest.fn((value: string) => Buffer.from(value).toString('base64'))
-const decrypt = jest.fn((value: string) => Buffer.from(value, 'base64').toString())
+const encrypt = jest.fn(async (value: string) => Buffer.from(value).toString('base64'))
+const decrypt = jest.fn(async (value: string) => Buffer.from(value, 'base64').toString())
 const rename = jest.fn(fs.rename)
 jest.unstable_mockModule('node:fs/promises', () => ({ ...fs, rename }))
 jest.unstable_mockModule('../src/parts/Platform/Platform.ts', () => ({ configDir: directory, isLinux: true }))
@@ -17,13 +18,15 @@ jest.unstable_mockModule('../src/parts/ElectronSafeStorage/ElectronSafeStorage.t
   encrypt,
   getSelectedStorageBackend: backend,
   isEncryptionAvailable: available,
+  isLinuxKeyringEncryption: keyring,
 }))
 const Storage = await import('../src/parts/WebsitePasswordStorage/WebsitePasswordStorage.ts')
 const credential = { origin: 'https://site.test', password: 'a-secret-password', username: 'alice' }
 
 beforeEach(async () => {
   await fs.rm(path, { force: true })
-  available.mockReturnValue(true)
+  available.mockResolvedValue(true)
+  keyring.mockResolvedValue(true)
   backend.mockReturnValue('gnome_libsecret')
   rename.mockImplementation(fs.rename)
   jest.clearAllMocks()
@@ -46,7 +49,16 @@ test('persists encrypted credentials, lists metadata, updates and deletes indepe
 
 test.each(['basic_text', 'unknown'])('rejects insecure backend %s before reading or encrypting', async (value) => {
   backend.mockReturnValue(value)
-  expect(Storage.isAvailable()).toBe(false)
+  await expect(Storage.isAvailable()).resolves.toBe(false)
+  await expect(Storage.save(credential)).rejects.toThrow('keyring')
+  await expect(Storage.get(credential.origin, credential.username)).rejects.toThrow('keyring')
+  expect(encrypt).not.toHaveBeenCalled()
+  expect(decrypt).not.toHaveBeenCalled()
+})
+
+test('selected keyring backend without keyring encryption blocks saving and reading', async () => {
+  keyring.mockResolvedValue(false)
+  await expect(Storage.isAvailable()).resolves.toBe(false)
   await expect(Storage.save(credential)).rejects.toThrow('keyring')
   await expect(Storage.get(credential.origin, credential.username)).rejects.toThrow('keyring')
   expect(encrypt).not.toHaveBeenCalled()
@@ -54,7 +66,7 @@ test.each(['basic_text', 'unknown'])('rejects insecure backend %s before reading
 })
 
 test('unavailable encryption blocks saving and reading', async () => {
-  available.mockReturnValue(false)
+  available.mockResolvedValue(false)
   await expect(Storage.save(credential)).rejects.toThrow('keyring')
   await expect(Storage.list()).rejects.toThrow('keyring')
 })
