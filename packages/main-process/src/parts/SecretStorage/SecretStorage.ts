@@ -116,7 +116,7 @@ export const get = (extensionId: string, key: string): Promise<string | undefine
     if (typeof encrypted !== 'string') {
       return undefined
     }
-    return ElectronSafeStorage.decrypt(encrypted)
+    return await ElectronSafeStorage.decrypt(encrypted)
   })
 }
 
@@ -134,7 +134,7 @@ export const store = (extensionId: string, key: string, value: string): Promise<
   Assert.string(key)
   Assert.string(value)
   return runExclusive(async () => {
-    const encrypted = ElectronSafeStorage.encrypt(value)
+    const encrypted = await ElectronSafeStorage.encrypt(value)
     const storedSecrets = await readStoredSecrets()
     storedSecrets[extensionId] = {
       ...storedSecrets[extensionId],

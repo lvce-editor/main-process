@@ -102,14 +102,14 @@ const fill = async (
   )
   if (index === undefined || !current()) return
   const credential = await WebsitePasswordStorage.get(origin, entries[index].username)
-  if (!credential || !current() || contents.getURL() !== href || !WebsitePasswordStorage.isAvailable()) return
+  if (!credential || !(await WebsitePasswordStorage.isAvailable()) || !current() || contents.getURL() !== href) return
   const filled = await WebsitePasswordForm.fill(contents, token, credential.username, credential.password)
   if (!filled && current()) await message('The form changed. Focus its password field and choose Fill Password again.')
 }
 
 const run = async (operation: Operation, action: string): Promise<void> => {
   const { contents, current, message } = operation
-  if (!WebsitePasswordStorage.isAvailable()) {
+  if (!(await WebsitePasswordStorage.isAvailable())) {
     await message('Saving and filling passwords requires an available OS keyring. Unlock or configure your system keyring, then restart LVCE Editor.')
     return
   }

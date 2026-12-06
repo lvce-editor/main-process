@@ -14,14 +14,19 @@ const run = (command, args, options = {}) => {
 if (process.argv[2] === '--child') {
   const directory = process.argv[3]
   run('gnome-keyring-daemon', ['--unlock', '--components=secrets'], { input: 'isolated-test-keyring', stdio: ['pipe', 'ignore', 'inherit'] })
-  for (const phase of ['save', 'restart', 'unavailable']) {
-    run(electron, [
-      join(directory, 'test.mjs'),
-      '--no-sandbox',
-      `--user-data-dir=${directory}/profile`,
-      `--password-store=${phase === 'unavailable' ? 'basic' : 'gnome-libsecret'}`,
-      phase,
-    ])
+  for (const phase of ['save', 'restart', 'unavailable', 'no-keyring-save', 'no-keyring-restart']) {
+    run(
+      electron,
+      [
+        join(directory, 'test.mjs'),
+        '--no-sandbox',
+        `--user-data-dir=${directory}/profile`,
+        `--password-store=${phase === 'unavailable' ? 'basic' : 'gnome-libsecret'}`,
+        phase,
+      ],
+      // Without a session bus, the selected libsecret keyring cannot be reached.
+      phase.startsWith('no-keyring') ? { env: { ...process.env, DBUS_SESSION_BUS_ADDRESS: 'unix:path=/nonexistent' } } : {},
+    )
   }
 } else {
   const directory = await mkdtemp(join(tmpdir(), 'lvce-password-storage-'))

@@ -4,8 +4,8 @@ import { dirname, join } from 'node:path'
 const mkdir = jest.fn<(path: string, options: unknown) => Promise<void>>(async () => undefined)
 const readFile = jest.fn<() => Promise<string>>()
 const writeFile = jest.fn<(path: string, content: string, options: unknown) => Promise<void>>(async () => undefined)
-const decrypt = jest.fn((encrypted: string) => `decrypted:${encrypted}`)
-const encrypt = jest.fn((value: string) => `encrypted:${value}`)
+const decrypt = jest.fn(async (encrypted: string) => `decrypted:${encrypted}`)
+const encrypt = jest.fn(async (value: string) => `encrypted:${value}`)
 
 jest.unstable_mockModule('node:fs/promises', () => ({
   mkdir,

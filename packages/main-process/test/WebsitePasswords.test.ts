@@ -5,7 +5,7 @@ const contents = Object.assign(new EventEmitter(), { getURL: () => 'https://site
 const window = Object.assign(new EventEmitter(), { isDestroyed: () => false })
 const state = { browserWindow: window, view: { webContents: contents } }
 let currentState: unknown = state
-const available = jest.fn(() => true)
+const available = jest.fn(async () => true)
 const list = jest.fn<() => Promise<{ origin: string; username: string }[]>>(async () => [{ origin: 'https://site.test', username: 'alice' }])
 const get = jest.fn<(origin: string, username: string) => Promise<{ origin: string; username: string; password: string }>>(async () => ({
   origin: 'https://site.test',
@@ -42,7 +42,7 @@ beforeEach(() => {
   jest.clearAllMocks()
   choice = 0
   currentState = state
-  available.mockReturnValue(true)
+  available.mockResolvedValue(true)
   capture.mockImplementation(async () => ({ password: 'new-password', username: 'alice' }))
   get.mockImplementation(async () => ({ origin: 'https://site.test', password: 'private-password', username: 'alice' }))
   showMessageBox.mockImplementation(async () => ({ response: 1 }))
@@ -73,7 +73,7 @@ test('cancelled account selection never decrypts', async () => {
 })
 
 test('unavailable keyring explains the restriction without capturing or decrypting', async () => {
-  available.mockReturnValue(false)
+  available.mockResolvedValue(false)
   await Passwords.show(1, 'save')
   await Passwords.show(1, 'fill')
   expect(capture).not.toHaveBeenCalled()
