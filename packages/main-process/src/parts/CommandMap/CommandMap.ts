@@ -28,6 +28,7 @@ import * as ElectronWebContentsViewAuthenticationState from '../ElectronWebConte
 import * as ElectronWebContentsViewCookies from '../ElectronWebContentsViewCookies/ElectronWebContentsViewCookies.ts'
 import * as ElectronWebContentsViewFunctions from '../ElectronWebContentsViewFunctions/ElectronWebContentsViewFunctions.ts'
 import * as ElectronWindow from '../ElectronWindow/ElectronWindow.ts'
+import * as ElectronWindowDrag from '../ElectronWindowDrag/ElectronWindowDrag.ts'
 import * as ElectronWindowGpuInfo from '../ElectronWindowGpuInfo/ElectronWindowGpuInfo.ts'
 import * as ElectronWindowProcessExplorer from '../ElectronWindowProcessExplorer/ElectronWindowProcessExplorer.ts'
 import * as Exit from '../Exit/Exit.ts'
@@ -163,6 +164,7 @@ export const commandMap = {
   'ElectronWindow.getFocusedWindowId': ElectronWindow.getFocusedWindowId,
   'ElectronWindow.getZoom': ElectronWindow.getZoom,
   'ElectronWindow.setAppearance': ElectronWindow.setAppearance,
+  'ElectronWindow.startDrag': ElectronWindowDrag.startDrag,
   'ElectronWindowGpuInfo.open': ElectronWindowGpuInfo.open,
   'ElectronWindowProcessExplorer.open2': ElectronWindowProcessExplorer.open2,
   'Exit.exit': Exit.exit,
