@@ -1,5 +1,7 @@
 import { existsSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import type { SerializedRequest } from '../SerializeRequest/SerializeRequest.ts'
+import { addWorkspaceUriToIndexHtml } from '../AddWorkspaceUriToIndexHtml/AddWorkspaceUriToIndexHtml.ts'
 import { getAbsolutePath } from '../GetAbsolutePath/GetAbsolutePath.ts'
 import { getActualPath } from '../GetActualPath/GetActualPath.ts'
 import { getElectronFileResponseIpc } from '../GetElectronFileResponseIpc/GetElectronFileResponseIpc.ts'
@@ -7,6 +9,19 @@ import { getFileResponse } from '../GetFileResponse/GetFileResponse.ts'
 import { getNotFoundResponse } from '../GetNotFoundResponse/GetNotFoundResponse.ts'
 import { getOrCreateConfig } from '../GetOrCreateConfig/GetOrCreateConfig.ts'
 import { getRelativePath } from '../GetRelativePath/GetRelativePath.ts'
+
+const isAppIndex = (relative: string): boolean => {
+  return relative === '/' || relative === '/index.html'
+}
+
+// Each window's folder arrives in its own load URL; the renderer reads it from Config.workspaceUri.
+const getWorkspaceUri = (url: string): string => {
+  if (!URL.canParse(url)) {
+    return ''
+  }
+  const workspaceUri = new URL(url).searchParams.get('workspace') || ''
+  return URL.canParse(workspaceUri) ? workspaceUri : ''
+}
 
 export const getElectronFileResponseConfig = async (url: string, request: SerializedRequest): Promise<Response> => {
   const { files, headers } = getOrCreateConfig()
@@ -23,6 +38,11 @@ export const getElectronFileResponseConfig = async (url: string, request: Serial
   const absolutePath = getAbsolutePath(actual)
   if (!existsSync(absolutePath)) {
     return getNotFoundResponse()
+  }
+  const workspaceUri = isAppIndex(relative) ? getWorkspaceUri(url) : ''
+  if (workspaceUri) {
+    const html = await readFile(absolutePath, 'utf8')
+    return new Response(addWorkspaceUriToIndexHtml(html, workspaceUri), { headers: responseHeaders, status: 200 })
   }
   return getFileResponse(absolutePath, responseHeaders)
 }
