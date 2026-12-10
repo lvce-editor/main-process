@@ -18,7 +18,9 @@ const handleChildError = (error) => {
 }
 
 const handleChildExit = (code) => {
-  Logger.info(`[main process] shared process exited with code ${code}`)
+  if (code !== 0) {
+    Logger.info(`[main process] shared process exited with code ${code}`)
+  }
   if (StartupCpuProfile.isEnabled()) {
     void StartupCpuProfile.complete(`Shared process exited with code ${code}`)
     return
