@@ -3,8 +3,46 @@ import assert from 'node:assert/strict'
 import { setTimeout as delay } from 'node:timers/promises'
 import { handleWorkerMemoryMessagePort } from '../../packages/main-process/src/parts/HandleWorkerMemoryMessagePort/HandleWorkerMemoryMessagePort.ts'
 
+const testDestroyedWindowCleanup = async (): Promise<void> => {
+  const errors: unknown[] = []
+  const handleError = (error: unknown): void => {
+    errors.push(error)
+  }
+  process.on('uncaughtException', handleError)
+  const window = new BrowserWindow({ show: false, webPreferences: { contextIsolation: false, nodeIntegration: true } })
+  try {
+    const opened = Promise.withResolvers<void>()
+    ipcMain.once('destroyed-window-memory-port', (event) => {
+      handleWorkerMemoryMessagePort(event.ports[0], window.id)
+      opened.resolve()
+    })
+    await window.loadURL('data:text/html,<body>Destroyed window test</body>')
+    await window.webContents.executeJavaScript(`
+    (() => {
+      const { ipcRenderer } = require('electron')
+      const { port1, port2 } = new MessageChannel()
+      globalThis.memoryPort = port2
+      ipcRenderer.postMessage('destroyed-window-memory-port', null, [port1])
+    })()
+  `)
+    await opened.promise
+    const { debugger: debuggerApi } = window.webContents
+    assert.equal(debuggerApi.isAttached(), true)
+    window.destroy()
+    await delay(500)
+    assert.deepEqual(errors, [], 'destroying a window with an open worker memory port must not throw')
+    assert.equal(debuggerApi.isAttached(), false)
+    console.log('PASS: destroying a window with an open worker memory port cleans up without errors')
+  } finally {
+    process.off('uncaughtException', handleError)
+    if (!window.isDestroyed()) window.destroy()
+  }
+}
+
 const main = async (): Promise<void> => {
+  app.on('window-all-closed', () => {})
   await app.whenReady()
+  await testDestroyedWindowCleanup()
   const window = new BrowserWindow({ show: false, webPreferences: { contextIsolation: false, nodeIntegration: true } })
   const commands: string[] = []
   const debuggerApi = window.webContents.debugger

@@ -3,6 +3,7 @@ import { closeSync, mkdirSync, openSync, rmSync, writeSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import * as Assert from '../Assert/Assert.ts'
+import * as HeapSnapshotMemory from '../HeapSnapshotMemory/HeapSnapshotMemory.ts'
 
 interface TargetInfo {
   readonly parentFrameId?: string
@@ -36,6 +37,76 @@ const normalizeWorkerName = (workerName: string): string => {
   return workerName.replace(/^\[worker-\d+\] /, '').replace(/ \[worker-\d+\]$/, '')
 }
 
+interface RenderProcessGoneDetails {
+  readonly reason?: string
+}
+
+// Pending debugger commands never settle when the renderer crashes, for example
+// when the system kills it while it builds a large snapshot.
+const watchTarget = (webContents: Electron.WebContents, electronDebugger: Electron.Debugger, workerName: string) => {
+  const waiters = new Set<(error: Error) => void>()
+  let goneError: Error | undefined
+  const fail = (message: string): void => {
+    if (goneError) return
+    goneError = new Error(message)
+    for (const reject of waiters) {
+      reject(goneError)
+    }
+  }
+  const handleRenderProcessGone = (_event: unknown, details: RenderProcessGoneDetails | undefined): void => {
+    const reason = details?.reason || 'unknown'
+    fail(
+      reason === 'oom'
+        ? `The window ran out of memory while taking a heap snapshot of ${workerName}`
+        : `The window's renderer process exited (${reason}) while taking a heap snapshot of ${workerName}`,
+    )
+  }
+  const handleDestroyed = (): void => {
+    fail(`The window was closed while taking a heap snapshot of ${workerName}`)
+  }
+  const handleDetach = (): void => {
+    fail(`The debugger detached while taking a heap snapshot of ${workerName}`)
+  }
+  webContents.on('render-process-gone', handleRenderProcessGone)
+  webContents.on('destroyed', handleDestroyed)
+  electronDebugger.on('detach', handleDetach)
+  const run = async <T>(command: Promise<T>): Promise<T> => {
+    const { promise, reject } = Promise.withResolvers<never>()
+    if (goneError) {
+      reject(goneError)
+    } else {
+      waiters.add(reject)
+    }
+    try {
+      return await Promise.race([command, promise])
+    } finally {
+      waiters.delete(reject)
+    }
+  }
+  return {
+    dispose: (): void => {
+      webContents.off('render-process-gone', handleRenderProcessGone)
+      webContents.off('destroyed', handleDestroyed)
+      electronDebugger.off('detach', handleDetach)
+    },
+    isGone: (): boolean => goneError !== undefined,
+    run,
+  }
+}
+
+const getUsedHeapSize = async (
+  run: <T>(command: Promise<T>) => Promise<T>,
+  electronDebugger: Electron.Debugger,
+  sessionId: string,
+): Promise<unknown> => {
+  try {
+    const { usedSize } = await run(electronDebugger.sendCommand('Runtime.getHeapUsage', undefined, sessionId))
+    return usedSize
+  } catch {
+    return undefined
+  }
+}
+
 export const takeWorkerHeapSnapshot = async (windowId: number, workerName: string): Promise<string> => {
   Assert.number(windowId)
   Assert.string(workerName)
@@ -43,7 +114,8 @@ export const takeWorkerHeapSnapshot = async (windowId: number, workerName: strin
   if (!browserWindow) {
     throw new Error(`Browser window not found: ${windowId}`)
   }
-  const electronDebugger = browserWindow.webContents.debugger
+  const { webContents } = browserWindow
+  const electronDebugger = webContents.debugger
   const wasAttached = electronDebugger.isAttached()
   let fileDescriptor: number | undefined
   let filePath = ''
@@ -52,28 +124,35 @@ export const takeWorkerHeapSnapshot = async (windowId: number, workerName: strin
   if (!wasAttached) {
     electronDebugger.attach()
   }
+  const target = watchTarget(webContents, electronDebugger, workerName)
+  const { run } = target
   try {
-    const { frameTree } = (await electronDebugger.sendCommand('Page.getFrameTree')) as FrameTreeResult
-    const { targetInfos } = (await electronDebugger.sendCommand('Target.getTargets')) as TargetInfosResult
+    const { frameTree } = (await run(electronDebugger.sendCommand('Page.getFrameTree'))) as FrameTreeResult
+    const { targetInfos } = (await run(electronDebugger.sendCommand('Target.getTargets'))) as TargetInfosResult
     const normalizedWorkerName = normalizeWorkerName(workerName)
     const matchingTargets = targetInfos.filter(
       (targetInfo) => targetInfo.type === 'worker' && normalizeWorkerName(targetInfo.title) === normalizedWorkerName,
     )
     const matchingFrameTargets = matchingTargets.filter((targetInfo) => targetInfo.parentFrameId === frameTree.frame.id)
-    let target: TargetInfo | undefined
+    let workerTarget: TargetInfo | undefined
     if (matchingFrameTargets.length === 1) {
-      target = matchingFrameTargets[0]
+      workerTarget = matchingFrameTargets[0]
     } else if (matchingTargets.length === 1 && matchingTargets[0].parentFrameId === undefined) {
-      target = matchingTargets[0]
+      workerTarget = matchingTargets[0]
     }
-    if (!target) {
+    if (!workerTarget) {
       throw new Error(`Worker not found: ${workerName}`)
     }
-    const attachResult = await electronDebugger.sendCommand('Target.attachToTarget', {
-      flatten: true,
-      targetId: target.targetId,
-    })
+    const attachResult = await run(
+      electronDebugger.sendCommand('Target.attachToTarget', {
+        flatten: true,
+        targetId: workerTarget.targetId,
+      }),
+    )
     sessionId = attachResult.sessionId
+    // Building the snapshot happens inside the renderer process. Refuse early
+    // instead of risking that the system kills the whole window.
+    HeapSnapshotMemory.assertEnoughMemory(await getUsedHeapSize(run, electronDebugger, sessionId), workerName)
     const downloadsPath = Electron.app.getPath('downloads')
     mkdirSync(downloadsPath, { recursive: true })
     filePath = join(downloadsPath, getFileName(workerName))
@@ -92,8 +171,8 @@ export const takeWorkerHeapSnapshot = async (windowId: number, workerName: strin
     }
     electronDebugger.on('message', handleMessage)
     try {
-      await electronDebugger.sendCommand('HeapProfiler.enable', undefined, sessionId)
-      await electronDebugger.sendCommand('HeapProfiler.takeHeapSnapshot', { reportProgress: false }, sessionId)
+      await run(electronDebugger.sendCommand('HeapProfiler.enable', undefined, sessionId))
+      await run(electronDebugger.sendCommand('HeapProfiler.takeHeapSnapshot', { reportProgress: false }, sessionId))
       if (writeError) {
         throw writeError
       }
@@ -112,10 +191,11 @@ export const takeWorkerHeapSnapshot = async (windowId: number, workerName: strin
       }
     } finally {
       try {
-        if (sessionId && electronDebugger.isAttached()) {
-          await electronDebugger.sendCommand('Target.detachFromTarget', { sessionId })
+        if (sessionId && !target.isGone() && electronDebugger.isAttached()) {
+          await run(electronDebugger.sendCommand('Target.detachFromTarget', { sessionId }))
         }
       } finally {
+        target.dispose()
         if (!wasAttached && electronDebugger.isAttached()) {
           electronDebugger.detach()
         }

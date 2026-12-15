@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
 import { EventEmitter } from 'node:events'
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import * as os from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -9,6 +9,14 @@ let attached = false
 let downloadsPath = ''
 let mockWindow: unknown
 let takeSnapshotError: Error | undefined
+let onTakeSnapshot: (() => Promise<void>) | undefined
+let usedHeapSize = 1024
+let heapUsageError: Error | undefined
+const platformDescriptor = Object.getOwnPropertyDescriptor(process, 'platform')!
+const setPlatform = (platform: NodeJS.Platform): void => {
+  Object.defineProperty(process, 'platform', { ...platformDescriptor, value: platform })
+}
+let webContents: EventEmitter
 
 const emitter = new EventEmitter()
 const electronDebugger = {
@@ -34,12 +42,20 @@ const electronDebugger = {
         emitter.emit('message', {}, 'HeapProfiler.addHeapSnapshotChunk', { chunk: 'ignored' }, 'other-session')
         emitter.emit('message', {}, 'HeapProfiler.addHeapSnapshotChunk', { chunk: '{"snapshot":' }, sessionId)
         emitter.emit('message', {}, 'HeapProfiler.addHeapSnapshotChunk', { chunk: '{}}' }, sessionId)
+        if (onTakeSnapshot) {
+          await onTakeSnapshot()
+        }
         if (takeSnapshotError) {
           throw takeSnapshotError
         }
         return {}
       case 'Page.getFrameTree':
         return { frameTree: { frame: { id: 'main-frame' } } }
+      case 'Runtime.getHeapUsage':
+        if (heapUsageError) {
+          throw heapUsageError
+        }
+        return { totalSize: usedHeapSize * 2, usedSize: usedHeapSize }
       case 'Target.attachToTarget':
         return { sessionId: 'worker-session' }
       case 'Target.detachFromTarget':
@@ -68,6 +84,9 @@ const electronDebugger = {
   }),
 }
 
+const freemem = jest.fn(() => 64 * 1024 * 1024 * 1024)
+jest.unstable_mockModule('node:os', () => ({ ...os, freemem }))
+
 jest.unstable_mockModule('electron', () => ({
   app: {
     getPath: jest.fn(() => downloadsPath),
@@ -84,15 +103,18 @@ beforeEach(() => {
   emitter.removeAllListeners()
   attached = false
   takeSnapshotError = undefined
-  downloadsPath = mkdtempSync(join(tmpdir(), 'lvce-worker-heap-snapshot-'))
-  mockWindow = {
-    webContents: {
-      debugger: electronDebugger,
-    },
-  }
+  onTakeSnapshot = undefined
+  usedHeapSize = 1024
+  heapUsageError = undefined
+  freemem.mockReturnValue(64 * 1024 * 1024 * 1024)
+  webContents = Object.assign(new EventEmitter(), { debugger: electronDebugger })
+  downloadsPath = mkdtempSync(join(os.tmpdir(), 'lvce-worker-heap-snapshot-'))
+  mockWindow = { webContents }
 })
 
 afterEach(() => {
+  jest.restoreAllMocks()
+  Object.defineProperty(process, 'platform', platformDescriptor)
   rmSync(downloadsPath, { force: true, recursive: true })
 })
 
@@ -109,11 +131,14 @@ test('takes a heap snapshot for the named worker', async () => {
     flatten: true,
     targetId: 'worker-target',
   })
-  expect(electronDebugger.sendCommand).toHaveBeenNthCalledWith(4, 'HeapProfiler.enable', undefined, 'worker-session')
-  expect(electronDebugger.sendCommand).toHaveBeenNthCalledWith(5, 'HeapProfiler.takeHeapSnapshot', { reportProgress: false }, 'worker-session')
-  expect(electronDebugger.sendCommand).toHaveBeenNthCalledWith(6, 'Target.detachFromTarget', { sessionId: 'worker-session' })
+  expect(electronDebugger.sendCommand).toHaveBeenNthCalledWith(4, 'Runtime.getHeapUsage', undefined, 'worker-session')
+  expect(electronDebugger.sendCommand).toHaveBeenNthCalledWith(5, 'HeapProfiler.enable', undefined, 'worker-session')
+  expect(electronDebugger.sendCommand).toHaveBeenNthCalledWith(6, 'HeapProfiler.takeHeapSnapshot', { reportProgress: false }, 'worker-session')
+  expect(electronDebugger.sendCommand).toHaveBeenNthCalledWith(7, 'Target.detachFromTarget', { sessionId: 'worker-session' })
   expect(electronDebugger.attach).toHaveBeenCalledTimes(1)
   expect(electronDebugger.detach).toHaveBeenCalledTimes(1)
+  expect(webContents.eventNames()).toEqual([])
+  expect(emitter.eventNames()).toEqual([])
 })
 
 test('takes a heap snapshot when Electron omits the worker parent frame id', async () => {
@@ -230,4 +255,88 @@ test('removes an incomplete snapshot', async () => {
 
   await expect(takeWorkerHeapSnapshot(7, 'Extension API (Electron): sample.extension')).rejects.toThrow('Snapshot failed')
   expect(readdirSync(downloadsPath)).toEqual([])
+})
+
+const hang = async (): Promise<void> => {
+  await new Promise(() => {})
+}
+
+test.each([
+  [
+    'the renderer runs out of memory',
+    () => webContents.emit('render-process-gone', {}, { reason: 'oom' }),
+    'The window ran out of memory while taking a heap snapshot of Extension API (Electron): sample.extension',
+  ],
+  [
+    'the renderer is killed',
+    () => webContents.emit('render-process-gone', {}, { reason: 'killed' }),
+    "The window's renderer process exited (killed) while taking a heap snapshot of Extension API (Electron): sample.extension",
+  ],
+  [
+    'the window is closed',
+    () => webContents.emit('destroyed'),
+    'The window was closed while taking a heap snapshot of Extension API (Electron): sample.extension',
+  ],
+  [
+    'the debugger detaches',
+    () => emitter.emit('detach'),
+    'The debugger detached while taking a heap snapshot of Extension API (Electron): sample.extension',
+  ],
+])('stops waiting for an unfinished snapshot when %s', async (_name, stop, message) => {
+  // Debugger commands of a crashed renderer never settle.
+  onTakeSnapshot = hang
+  const result = takeWorkerHeapSnapshot(7, 'Extension API (Electron): sample.extension')
+  await new Promise((resolve) => setImmediate(resolve))
+  stop()
+
+  await expect(result).rejects.toThrow(message)
+  expect(readdirSync(downloadsPath)).toEqual([])
+  expect(electronDebugger.sendCommand).not.toHaveBeenCalledWith('Target.detachFromTarget', expect.anything())
+  expect(electronDebugger.detach).toHaveBeenCalledTimes(1)
+  expect(webContents.eventNames()).toEqual([])
+  expect(emitter.listenerCount('message')).toBe(0)
+  expect(emitter.listenerCount('detach')).toBe(0)
+})
+
+test('refuses a snapshot that needs more memory than is available', async () => {
+  setPlatform('linux')
+  freemem.mockReturnValue(1024 * 1024 * 1024)
+  usedHeapSize = 180 * 1024 * 1024
+
+  await expect(takeWorkerHeapSnapshot(7, 'Extension API (Electron): sample.extension')).rejects.toThrow(
+    'Not enough memory to take a heap snapshot of Extension API (Electron): sample.extension: its 180 MB heap needs about 2340 MB, but only 1024 MB is available',
+  )
+  expect(electronDebugger.sendCommand).not.toHaveBeenCalledWith('HeapProfiler.takeHeapSnapshot', expect.anything(), expect.anything())
+  expect(electronDebugger.sendCommand).toHaveBeenCalledWith('Target.detachFromTarget', { sessionId: 'worker-session' })
+  expect(readdirSync(downloadsPath)).toEqual([])
+  expect(electronDebugger.detach).toHaveBeenCalledTimes(1)
+})
+
+test('takes a snapshot when enough memory is available', async () => {
+  setPlatform('linux')
+  freemem.mockReturnValue(4 * 1024 * 1024 * 1024)
+  usedHeapSize = 180 * 1024 * 1024
+
+  const result = await takeWorkerHeapSnapshot(7, 'Extension API (Electron): sample.extension')
+
+  expect(readFileSync(fileURLToPath(result), 'utf8')).toBe('{"snapshot":{}}')
+})
+
+test('takes a snapshot when the heap usage is unavailable', async () => {
+  freemem.mockReturnValue(1)
+  heapUsageError = new Error('Not supported')
+
+  const result = await takeWorkerHeapSnapshot(7, 'Extension API (Electron): sample.extension')
+
+  expect(readFileSync(fileURLToPath(result), 'utf8')).toBe('{"snapshot":{}}')
+})
+
+test('does not estimate snapshot memory on macOS', async () => {
+  setPlatform('darwin')
+  freemem.mockReturnValue(1)
+  usedHeapSize = 180 * 1024 * 1024
+
+  const result = await takeWorkerHeapSnapshot(7, 'Extension API (Electron): sample.extension')
+
+  expect(readFileSync(fileURLToPath(result), 'utf8')).toBe('{"snapshot":{}}')
 })
