@@ -9,6 +9,8 @@ import { getFileResponse } from '../GetFileResponse/GetFileResponse.ts'
 import { getNotFoundResponse } from '../GetNotFoundResponse/GetNotFoundResponse.ts'
 import { getOrCreateConfig } from '../GetOrCreateConfig/GetOrCreateConfig.ts'
 import { getRelativePath } from '../GetRelativePath/GetRelativePath.ts'
+import { hasLinkedPaths } from '../HasLinkedPaths/HasLinkedPaths.ts'
+import { scheme } from '../Platform/Platform.ts'
 
 const isAppIndex = (relative: string): boolean => {
   return relative === '/' || relative === '/index.html'
@@ -23,6 +25,12 @@ const getWorkspaceUri = (url: string): string => {
   return URL.canParse(workspaceUri) ? workspaceUri : ''
 }
 
+// Test pages share the app index; the window keeps its own URL for the test runner.
+const getAppIndexUrl = (url: string): string => {
+  const search = URL.canParse(url) ? new URL(url).search : ''
+  return `${scheme}://-/${search}`
+}
+
 export const getElectronFileResponseConfig = async (url: string, request: SerializedRequest): Promise<Response> => {
   const { files, headers } = getOrCreateConfig()
   const relative = getRelativePath(url)
@@ -30,6 +38,11 @@ export const getElectronFileResponseConfig = async (url: string, request: Serial
     return getElectronFileResponseIpc(url, request)
   }
   const actual = getActualPath(relative)
+  if (actual === '/index.html' && hasLinkedPaths()) {
+    // The prebuilt index contains fixed worker URLs. The shared process adds the
+    // worker URLs of linked packages, for example a local build under test.
+    return getElectronFileResponseIpc(getAppIndexUrl(url), request)
+  }
   if (!(actual in files)) {
     return getNotFoundResponse()
   }

@@ -8,6 +8,7 @@ const indexHtml = '<html><head><title>Lvce</title>\n<script id="Config" type="ap
 const scriptContent = 'console.log("app")'
 
 let directory = ''
+let linkedPaths = false
 
 jest.unstable_mockModule('../src/parts/GetOrCreateConfig/GetOrCreateConfig.ts', () => ({
   getOrCreateConfig: () => ({
@@ -21,11 +22,16 @@ jest.unstable_mockModule('../src/parts/GetElectronFileResponseIpc/GetElectronFil
   getElectronFileResponseIpc: jest.fn(),
 }))
 
+jest.unstable_mockModule('../src/parts/HasLinkedPaths/HasLinkedPaths.ts', () => ({
+  hasLinkedPaths: () => linkedPaths,
+}))
+
 jest.unstable_mockModule('../src/parts/GetAbsolutePath/GetAbsolutePath.ts', () => ({
   getAbsolutePath: (relative: string) => join(directory, relative),
 }))
 
 const { getElectronFileResponseConfig } = await import('../src/parts/GetElectronFileResponseConfig/GetElectronFileResponseConfig.ts')
+const { getElectronFileResponseIpc } = await import('../src/parts/GetElectronFileResponseIpc/GetElectronFileResponseIpc.ts')
 
 const createRequest = (url: string) => ({ headers: {}, url })
 
@@ -37,6 +43,8 @@ beforeEach(async () => {
 })
 
 afterEach(async () => {
+  linkedPaths = false
+  jest.mocked(getElectronFileResponseIpc).mockReset()
   await rm(directory, { force: true, recursive: true })
 })
 
@@ -75,4 +83,41 @@ test('getElectronFileResponseConfig - does not change other bundled files', asyn
   const response = await getElectronFileResponseConfig(url, createRequest(url))
 
   expect(await response.text()).toBe(scriptContent)
+})
+
+test('getElectronFileResponseConfig - lets the shared process add linked worker paths to the app index', async () => {
+  linkedPaths = true
+  const sharedProcessResponse = new Response('linked index')
+  jest.mocked(getElectronFileResponseIpc).mockResolvedValue(sharedProcessResponse)
+  const workspaceUri = 'file:///home/simon/second-window'
+  const url = `${scheme}://-/?workspace=${encodeURIComponent(workspaceUri)}`
+  const request = createRequest(url)
+
+  const response = await getElectronFileResponseConfig(url, request)
+
+  expect(response).toBe(sharedProcessResponse)
+  expect(getElectronFileResponseIpc).toHaveBeenCalledWith(url, request)
+})
+
+test('getElectronFileResponseConfig - serves the linked app index for test pages', async () => {
+  linkedPaths = true
+  const sharedProcessResponse = new Response('linked index')
+  jest.mocked(getElectronFileResponseIpc).mockResolvedValue(sharedProcessResponse)
+  const url = `${scheme}://-/tests/sample.hello-world.html?trace=1`
+  const request = createRequest(url)
+
+  const response = await getElectronFileResponseConfig(url, request)
+
+  expect(response).toBe(sharedProcessResponse)
+  expect(getElectronFileResponseIpc).toHaveBeenCalledWith(`${scheme}://-/?trace=1`, request)
+})
+
+test('getElectronFileResponseConfig - serves other bundled files directly with linked paths', async () => {
+  linkedPaths = true
+  const url = `${scheme}://-/f61cdf6/app.js`
+
+  const response = await getElectronFileResponseConfig(url, createRequest(url))
+
+  expect(await response.text()).toBe(scriptContent)
+  expect(getElectronFileResponseIpc).not.toHaveBeenCalled()
 })
