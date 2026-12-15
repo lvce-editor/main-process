@@ -43,6 +43,27 @@ test.each(['port', 'window', 'debugger'])('cleans up all listeners after %s clos
   expect(debuggerApi.listenerCount('detach')).toBe(0)
 })
 
+test.each(['port', 'window', 'debugger'])('cleans up after the window was destroyed when the %s closes', async (cause) => {
+  const { debuggerApi, port, webContents } = fixture()
+  // Electron throws from BrowserWindow.webContents once the window is destroyed.
+  Object.defineProperty(window, 'webContents', {
+    get() {
+      throw new TypeError('Object has been destroyed')
+    },
+  })
+  const handle = (): void => {
+    if (cause === 'port') port.emit('close')
+    else if (cause === 'window') webContents.emit('destroyed')
+    else debuggerApi.emit('detach')
+  }
+  expect(handle).not.toThrow()
+  await new Promise((resolve) => setImmediate(resolve))
+  expect(port.close).toHaveBeenCalledTimes(1)
+  expect(port.listenerCount('message')).toBe(0)
+  expect(webContents.listenerCount('destroyed')).toBe(0)
+  expect(debuggerApi.listenerCount('detach')).toBe(0)
+})
+
 test('closes ports for windows that no longer exist', () => {
   const port = { close: jest.fn() }
   handleWorkerMemoryMessagePort(port as unknown as Parameters<typeof handleWorkerMemoryMessagePort>[0], 1)

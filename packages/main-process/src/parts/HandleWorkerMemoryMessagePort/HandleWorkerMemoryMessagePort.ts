@@ -9,9 +9,13 @@ export const handleWorkerMemoryMessagePort = (port: Electron.MessagePortMain, wi
     port.close()
     return
   }
+  // Keep direct references: the window getter throws once the window is
+  // destroyed, which can happen before the port, debugger or contents close.
+  const { webContents } = window
+  const debuggerApi = webContents.debugger
   let connection: ReturnType<typeof WorkerMemoryConnection.create>
   try {
-    connection = WorkerMemoryConnection.create(window.webContents)
+    connection = WorkerMemoryConnection.create(webContents)
   } catch (error) {
     port.close()
     throw error
@@ -22,8 +26,8 @@ export const handleWorkerMemoryMessagePort = (port: Electron.MessagePortMain, wi
     closed = true
     port.removeListener('message', handleMessage)
     port.removeListener('close', dispose)
-    window.webContents.removeListener('destroyed', dispose)
-    window.webContents.debugger.removeListener('detach', dispose)
+    webContents.removeListener('destroyed', dispose)
+    debuggerApi.removeListener('detach', dispose)
     port.close()
     void connection.dispose().catch(console.error)
   }
@@ -45,7 +49,7 @@ export const handleWorkerMemoryMessagePort = (port: Electron.MessagePortMain, wi
   }
   port.on('message', handleMessage)
   port.once('close', dispose)
-  window.webContents.once('destroyed', dispose)
-  window.webContents.debugger.once('detach', dispose)
+  webContents.once('destroyed', dispose)
+  debuggerApi.once('detach', dispose)
   port.start()
 }
