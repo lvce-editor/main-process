@@ -20,11 +20,7 @@ test('applies the selected appearance and restores the original window colors', 
   const window = createWindow()
   const titleBarOverlay = { color: '#123456', height: 29, symbolColor: '#abcdef' }
   const browserWindow = window as unknown as BrowserWindow
-  WindowAppearance.register(
-    browserWindow,
-    { backgroundColor: '#101820', titleBarOverlay, titleBarStyle: 'hidden' },
-    appearanceByName,
-  )
+  WindowAppearance.register(browserWindow, { backgroundColor: '#101820', titleBarOverlay, titleBarStyle: 'hidden' }, appearanceByName)
 
   WindowAppearance.set(browserWindow, 'board')
   expect(window.setBackgroundColor).toHaveBeenCalledWith('#ffffff')
@@ -41,11 +37,7 @@ test('applies the selected appearance and restores the original window colors', 
 test('clears the previous appearance when a new main-frame document loads', () => {
   const window = createWindow()
   const browserWindow = window as unknown as BrowserWindow
-  WindowAppearance.register(
-    browserWindow,
-    { backgroundColor: '#101820', frame: false, titleBarStyle: 'hidden' },
-    appearanceByName,
-  )
+  WindowAppearance.register(browserWindow, { backgroundColor: '#101820', frame: false, titleBarStyle: 'hidden' }, appearanceByName)
 
   WindowAppearance.set(browserWindow, 'board')
   window.webContents.emit('did-navigate', {}, 'lvce-oss://-/')

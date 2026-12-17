@@ -116,7 +116,7 @@ export const get = (extensionId: string, key: string): Promise<string | undefine
     if (typeof encrypted !== 'string') {
       return undefined
     }
-    return await ElectronSafeStorage.decrypt(encrypted)
+    return ElectronSafeStorage.decrypt(encrypted)
   })
 }
 
