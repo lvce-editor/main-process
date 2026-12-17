@@ -43,6 +43,7 @@ export const create = (webContents: Electron.WebContents) => {
       }
     }
     const ticksPerSecond = await getClockTicks()
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the signal can be aborted while getClockTicks() is pending; TS keeps the earlier narrowing
     if (controller.signal.aborted) return targetIds.map(() => null)
     const pid = webContents.getOSProcessId()
     return Promise.all(

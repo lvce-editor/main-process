@@ -6,7 +6,8 @@ export const send = (webContentsId: number, method: string, ...params: readonly 
   if (connectionId === undefined) {
     return
   }
-  const rpc = RpcRegistry.get(connectionId)
+  // RpcRegistry.get is typed non-null but returns undefined for unknown ids.
+  const rpc = RpcRegistry.get(connectionId) as ReturnType<typeof RpcRegistry.get> | undefined
   if (!rpc) {
     return
   }

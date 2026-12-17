@@ -46,6 +46,7 @@ export const get = async (
       }
     }
     debuggerApi.on('message', onMessage)
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the signal can be aborted during the awaits above; TS keeps the earlier narrowing
     if (signal.aborted) return result
     // Only identity metadata is retained; periodic CPU sampling uses /proc, not profiling.
     await debuggerApi.sendCommand('Tracing.start', { categories: 'disabled-by-default-devtools.timeline', transferMode: 'ReportEvents' })
@@ -63,6 +64,7 @@ export const get = async (
     } finally {
       timeout.abort()
     }
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the signal can be aborted during the awaits above; TS keeps the earlier narrowing
     return signal.aborted ? new Map() : result
   } catch {
     // Unsupported tracing, DevTools recording, or a disconnected debugger: unavailable.

@@ -29,6 +29,7 @@ export const create = (webContents: Electron.WebContents) => {
     const { frameTree } = await debuggerApi.sendCommand('Page.getFrameTree')
     if (closed) return
     const { sessionId } = await debuggerApi.sendCommand('Target.attachToTarget', { flatten: true, targetId: frameTree.frame.id })
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- close() can set closed while the debugger command is pending; TS does not track that
     if (closed) {
       await detach(sessionId)
       return
@@ -67,12 +68,14 @@ export const create = (webContents: Electron.WebContents) => {
         try {
           const result = await debuggerApi.sendCommand('Target.attachToTarget', { flatten: true, targetId })
           sessionId = result.sessionId as string
+          // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- close() can set closed while the debugger command is pending; TS does not track that
           if (closed) {
             await detach(sessionId)
             return null
           }
           sessions.add(sessionId)
           const { result: evaluated } = await debuggerApi.sendCommand('Runtime.evaluate', { expression: 'self.name', returnByValue: true }, sessionId)
+          // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- close() can set closed while the debugger command is pending; TS does not track that
           if (closed || typeof evaluated.value !== 'string') {
             await detach(sessionId)
             return null

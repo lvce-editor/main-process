@@ -47,7 +47,8 @@ export const sendTo = async (port, name, ipcId) => {
 // TODO use rpc id, and then use rpc.invokeAndtransfer
 export const sendTo2 = async (port: MessagePortMain, targetRpcId: number, sourceRpcId: number) => {
   Assert.object(port)
-  const rpc = RpcRegistry.get(targetRpcId)
+  // RpcRegistry.get is typed non-null but returns undefined for unknown ids.
+  const rpc = RpcRegistry.get(targetRpcId) as ReturnType<typeof RpcRegistry.get> | undefined
   if (!rpc) {
     throw new Error(`rpc ${targetRpcId} not found`)
   }

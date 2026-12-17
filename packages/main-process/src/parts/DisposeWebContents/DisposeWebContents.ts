@@ -1,6 +1,9 @@
 import type { WebContents } from 'electron'
 
-export const disposeWebContents = (webContents: WebContents & { readonly destroy?: () => void }) => {
+// close() only exists since electron v22 and destroy() only before it, so both are optional here.
+export const disposeWebContents = (
+  webContents: Omit<WebContents, 'close'> & { readonly close?: WebContents['close']; readonly destroy?: () => void },
+) => {
   if (webContents.close) {
     // electron v22
     webContents.close()

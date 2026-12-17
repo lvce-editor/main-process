@@ -11,10 +11,7 @@ export const handleSecondInstance = async (
 ) => {
   const parsedArgs = ParseCliArgs.parseCliArgs(additionalData)
   const moduleId = Cli.canHandleFastCliArgs(parsedArgs)
-  const handled = await Cli.handleFastCliArgs(moduleId, parsedArgs) // TODO don't like the side effect here
-  if (handled) {
-    return
-  }
+  await Cli.handleFastCliArgs(moduleId, parsedArgs) // TODO don't like the side effect here
   if (parsedArgs.reuse && (await ReuseAppWindow.reuseAppWindow(parsedArgs, workingDirectory))) {
     return
   }

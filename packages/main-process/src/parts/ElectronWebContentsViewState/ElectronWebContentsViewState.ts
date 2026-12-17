@@ -39,7 +39,7 @@ export const getAll = () => {
 }
 
 export const getConnectionId = (id) => {
-  return state.views[id]?.connectionId
+  return (state.views[id] as WebContentsViewRecord | undefined)?.connectionId
 }
 
 export const getIdsByConnectionId = (connectionId) => {
@@ -51,6 +51,14 @@ export const getIdsByConnectionId = (connectionId) => {
 export const remove = (id) => {
   delete state.views[id]
   delete state.failedNavigationUrls[id]
+}
+
+// For tests: reset all module state.
+export const clear = (): void => {
+  state.canceled = Object.create(null)
+  state.failedNavigationUrls = Object.create(null)
+  state.fallThroughKeyBindings = []
+  state.views = Object.create(null)
 }
 
 export const getAnyKey = () => {

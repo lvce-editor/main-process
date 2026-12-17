@@ -80,7 +80,11 @@ test('restores the old app if replacing it fails', async () => {
   expect(await readFile(join(appPath, 'version'), 'utf8')).toBe('old')
 })
 
-test.each(['version', 'signature', 'team'])('rejects invalid %s and leaves the old app intact', async (reason) => {
+test.each([
+  ['version', 'Update bundle identity or version does not match'],
+  ['signature', 'invalid signature'],
+  ['team', 'Update signing team does not match the installed app'],
+])('rejects invalid %s and leaves the old app intact', async (reason, message) => {
   if (reason === 'version') {
     nextVersion = '9.9.9'
   } else if (reason === 'signature') {
@@ -89,7 +93,7 @@ test.each(['version', 'signature', 'team'])('rejects invalid %s and leaves the o
     nextTeam = 'OTHERTEAM'
   }
 
-  await expect(stageUpdate(diskImage, '0.115.15', appPath, 'arm64', run)).rejects.toThrow()
+  await expect(stageUpdate(diskImage, '0.115.15', appPath, 'arm64', run)).rejects.toThrow(message)
   expect(await readFile(join(appPath, 'version'), 'utf8')).toBe('old')
   expect(run.mock.calls.some(([command, args]) => command.endsWith('hdiutil') && args[0] === 'detach')).toBe(true)
 })

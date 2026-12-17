@@ -2,7 +2,8 @@ import * as RpcRegistry from '@lvce-editor/rpc-registry'
 import * as IpcId from '../IpcId/IpcId.ts'
 
 export const invoke = (method, ...params) => {
-  const rpc = RpcRegistry.get(IpcId.EmbedsProcess)
+  // RpcRegistry.get is typed non-null but returns undefined for unknown ids.
+  const rpc = RpcRegistry.get(IpcId.EmbedsProcess) as ReturnType<typeof RpcRegistry.get> | undefined
   if (!rpc) {
     return
   }
@@ -10,7 +11,8 @@ export const invoke = (method, ...params) => {
 }
 
 export const send = (method, ...params) => {
-  const rpc = RpcRegistry.get(IpcId.EmbedsProcess)
+  // RpcRegistry.get is typed non-null but returns undefined for unknown ids.
+  const rpc = RpcRegistry.get(IpcId.EmbedsProcess) as ReturnType<typeof RpcRegistry.get> | undefined
   if (!rpc) {
     return
   }

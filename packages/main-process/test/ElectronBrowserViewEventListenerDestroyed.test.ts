@@ -1,6 +1,10 @@
-import { expect, jest, test } from '@jest/globals'
+import { beforeEach, expect, jest, test } from '@jest/globals'
 import * as ElectronBrowserViewEventListenerDestroyed from '../src/parts/ElectronBrowserViewEventListenerDestroyed/ElectronBrowserViewEventListenerDestroyed.ts'
 import * as ElectronWebContentsViewState from '../src/parts/ElectronWebContentsViewState/ElectronWebContentsViewState.ts'
+
+beforeEach(() => {
+  ElectronWebContentsViewState.clear()
+})
 
 test('removes a child web contents view after it closes itself', () => {
   const removeChildView = jest.fn()
