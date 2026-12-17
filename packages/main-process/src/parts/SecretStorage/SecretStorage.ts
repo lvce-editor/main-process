@@ -92,7 +92,7 @@ export const deleteSecret = (extensionId: string, key: string): Promise<void> =>
   Assert.string(key)
   return runExclusive(async () => {
     const storedSecrets = await readStoredSecrets()
-    const extensionSecrets = storedSecrets[extensionId]
+    const extensionSecrets = storedSecrets[extensionId] as Record<string, string> | undefined
     if (!extensionSecrets || typeof extensionSecrets[key] !== 'string') {
       return
     }
@@ -112,11 +112,11 @@ export const get = (extensionId: string, key: string): Promise<string | undefine
   Assert.string(key)
   return runExclusive(async () => {
     const storedSecrets = await readStoredSecrets()
-    const encrypted = storedSecrets[extensionId]?.[key]
+    const encrypted = (storedSecrets[extensionId] as Record<string, string> | undefined)?.[key]
     if (typeof encrypted !== 'string') {
       return undefined
     }
-    return await ElectronSafeStorage.decrypt(encrypted)
+    return ElectronSafeStorage.decrypt(encrypted)
   })
 }
 

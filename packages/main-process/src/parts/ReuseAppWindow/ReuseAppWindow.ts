@@ -6,7 +6,7 @@ import type { CliArguments } from '../ParseCliArgs/ParseCliArgs.ts'
 import * as AppWindowRpc from '../AppWindowRpc/AppWindowRpc.ts'
 
 const getPath = (parsedArgs: CliArguments, workingDirectory: string): string => {
-  const path = parsedArgs?._?.at(-1)
+  const path = parsedArgs._.at(-1)
   if (!path || typeof path !== 'string') {
     return ''
   }
@@ -43,7 +43,7 @@ export const reuseAppWindow = async (parsedArgs: CliArguments, workingDirectory:
 }
 
 export const openFileInAppWindow = async (parsedArgs: CliArguments, workingDirectory: string): Promise<boolean> => {
-  const rawPath = parsedArgs?._?.at(-1)
+  const rawPath = parsedArgs._.at(-1)
   if (typeof rawPath !== 'string' || (/^[a-z][a-z\d+.-]*:\/\//i.test(rawPath) && !rawPath.startsWith('file://'))) {
     return false
   }

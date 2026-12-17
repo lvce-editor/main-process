@@ -20,7 +20,7 @@ test('startLogging - error', async () => {
   jest.mocked(electron.netLog.startLogging).mockImplementation(() => {
     throw new TypeError('x is not a function')
   })
-  await expect(ElectronNetLog.startLogging(undefined as unknown as string)).rejects.toThrow(new TypeError('x is not a function'))
+  await expect(ElectronNetLog.startLogging(undefined)).rejects.toThrow(new TypeError('x is not a function'))
 })
 
 test('startLogging', async () => {

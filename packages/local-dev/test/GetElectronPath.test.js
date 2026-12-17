@@ -6,7 +6,9 @@ test('getElectronPath - linux', () => {
 })
 
 test('getElectronPath - windows', () => {
-  expect(GetElectronPath.getElectronPath('C:/sandbox/node_modules/electron', 'win32')).toBe(join('C:/sandbox/node_modules/electron', 'dist', 'electron.exe'))
+  expect(GetElectronPath.getElectronPath('C:/sandbox/node_modules/electron', 'win32')).toBe(
+    join('C:/sandbox/node_modules/electron', 'dist', 'electron.exe'),
+  )
 })
 
 test('getElectronPath - darwin', () => {

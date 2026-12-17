@@ -13,6 +13,6 @@ export interface UtilityRpc extends Rpc {
 export const createElectronUtilityProcessRpc = async (options: Parameters<typeof ElectronUtilityProcessRpcParent.create>[0]): Promise<UtilityRpc> => {
   const rpc = await StartupCpuProfile.createUtility(options, (profileOptions) => ElectronUtilityProcessRpcParent.create(profileOptions))
   const rpcWithRawIpc = rpc as UtilityRpc
-  TrackUtilityProcess.trackUtilityProcess(rpcWithRawIpc.ipc?._rawIpc, options.name)
+  TrackUtilityProcess.trackUtilityProcess(rpcWithRawIpc.ipc._rawIpc, options.name)
   return rpcWithRawIpc
 }

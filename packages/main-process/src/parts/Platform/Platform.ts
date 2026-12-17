@@ -72,6 +72,7 @@ export const getSharedProcessPath = () => {
   if (process.env.LVCE_SHARED_PROCESS_PATH) {
     return process.env.LVCE_SHARED_PROCESS_PATH
   }
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- isProduction is patched to true in production bundles (PatchSandboxBundles)
   if (isProduction) {
     return Path.join(Root.root, 'packages', 'shared-process', 'src', 'sharedProcessMain.ts')
   }

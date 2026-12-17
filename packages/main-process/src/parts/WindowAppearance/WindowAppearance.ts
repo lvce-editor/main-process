@@ -8,13 +8,11 @@ interface WindowAppearance {
 type AppearanceByName = Readonly<Record<string, WindowAppearance>>
 const windowAppearance = new WeakMap<BrowserWindow, (name: string | null) => void>()
 
-export const register = (
-  window: BrowserWindow,
-  options: BrowserWindowConstructorOptions,
-  appearanceByName: AppearanceByName,
-): void => {
+export const register = (window: BrowserWindow, options: BrowserWindowConstructorOptions, appearanceByName: AppearanceByName): void => {
   const defaultOverlay =
-    (process.platform === 'linux' || process.platform === 'win32') && options.titleBarStyle === 'hidden' && typeof options.titleBarOverlay === 'object'
+    (process.platform === 'linux' || process.platform === 'win32') &&
+    options.titleBarStyle === 'hidden' &&
+    typeof options.titleBarOverlay === 'object'
       ? options.titleBarOverlay
       : undefined
   let currentAppearance: WindowAppearance | undefined
