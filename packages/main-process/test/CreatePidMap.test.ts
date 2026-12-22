@@ -48,7 +48,7 @@ test('createPidMap - detect chrome devtools', () => {
       },
     ] as unknown as Electron.BrowserWindow[]
   })
-  expect(CreatePidMap.createPidMap()).toEqual({ 123: 'renderer', 200_152: 'chrome-devtools' })
+  expect({ ...CreatePidMap.createPidMap() }).toStrictEqual({ 123: 'renderer', 200_152: 'chrome-devtools' })
 })
 
 test('createPidMap - detect renderer', () => {
@@ -63,7 +63,7 @@ test('createPidMap - detect renderer', () => {
       },
     ] as unknown as Electron.BrowserWindow[]
   })
-  expect(CreatePidMap.createPidMap()).toEqual({
+  expect({ ...CreatePidMap.createPidMap() }).toStrictEqual({
     200_152: 'renderer',
   })
 })
@@ -72,7 +72,7 @@ test('createPidMap - unknown renderer', () => {
   jest.mocked(electron.BrowserWindow.getAllWindows).mockImplementation(() => {
     return []
   })
-  expect(CreatePidMap.createPidMap()).toEqual({})
+  expect({ ...CreatePidMap.createPidMap() }).toStrictEqual({})
 })
 
 test('createPidMap - web contents view with hostname', () => {
@@ -92,7 +92,7 @@ test('createPidMap - web contents view with hostname', () => {
     },
   ])
 
-  expect(CreatePidMap.createPidMap()).toEqual({
+  expect({ ...CreatePidMap.createPidMap() }).toStrictEqual({
     200_152: 'webcontents-view / soundcloud.com',
   })
 })
@@ -114,7 +114,7 @@ test('createPidMap - web contents view without hostname', () => {
     },
   ])
 
-  expect(CreatePidMap.createPidMap()).toEqual({
+  expect({ ...CreatePidMap.createPidMap() }).toStrictEqual({
     200_152: 'webcontents-view',
   })
 })
@@ -123,7 +123,7 @@ test('createPidMap - utility process', () => {
   jest.mocked(electron.BrowserWindow.getAllWindows).mockReturnValue([])
   UtilityProcessState.add(123, {}, 'file-system-process')
 
-  expect(CreatePidMap.createPidMap()).toEqual({
+  expect({ ...CreatePidMap.createPidMap() }).toStrictEqual({
     123: 'file-system-process',
   })
 })

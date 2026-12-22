@@ -79,7 +79,7 @@ test('takes a snapshot of a browser window renderer', async () => {
 
   expect(result).toBe(pathToFileURL(join(downloadsPath, 'renderer-123-123456.heapsnapshot')).href)
   const snapshot = JSON.parse(readFileSync(fileURLToPath(result), 'utf8'))
-  expect(snapshot).toEqual({ snapshot: {} })
+  expect(snapshot).toStrictEqual({ snapshot: {} })
   expect(electronDebugger.sendCommand).toHaveBeenNthCalledWith(1, 'HeapProfiler.enable')
   expect(electronDebugger.sendCommand).toHaveBeenNthCalledWith(2, 'HeapProfiler.takeHeapSnapshot', { reportProgress: false })
   expect(electronDebugger.attach).toHaveBeenCalledTimes(1)
@@ -103,5 +103,5 @@ test('removes an incomplete snapshot when capture fails', async () => {
   snapshotError = new Error('Snapshot failed')
 
   await expect(takeRendererHeapSnapshot(123)).rejects.toThrow('Snapshot failed')
-  expect(readdirSync(downloadsPath)).toEqual([])
+  expect(readdirSync(downloadsPath)).toStrictEqual([])
 })

@@ -13,7 +13,7 @@ test('registerResourceSource - allows the application origin to load native reso
     },
   } as unknown as Electron.Session
   RegisterResourceSource.registerResourceSource(session, { files: {}, headers: [] }, '/app', async () => new Response())
-  expect(calls).toEqual([
+  expect(calls).toStrictEqual([
     [
       Platform.resourceScheme,
       {

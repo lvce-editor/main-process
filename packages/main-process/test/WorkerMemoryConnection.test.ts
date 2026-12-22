@@ -47,14 +47,14 @@ const fixture = (initiallyAttached = false) => {
 test('evaluates each name once and reuses sessions across batched heap queries', async () => {
   const { debuggerApi, webContents } = fixture()
   const connection = create(webContents)
-  expect(await connection.execute('WorkerMemory.getTargets')).toEqual(['a', 'b'])
+  expect(await connection.execute('WorkerMemory.getTargets')).toStrictEqual(['a', 'b'])
   const sessions = (await connection.execute('WorkerMemory.attach', ['a', 'b'])) as unknown[]
-  expect(sessions).toEqual([
+  expect(sessions).toStrictEqual([
     { runtimeName: 'Worker a-1', sessionId: 'a-1', targetId: 'a' },
     { runtimeName: 'Worker b-2', sessionId: 'b-2', targetId: 'b' },
   ])
   for (let i = 0; i < 3; i++) {
-    expect(await connection.execute('WorkerMemory.getHeapUsages', ['a-1', 'b-2'])).toEqual([
+    expect(await connection.execute('WorkerMemory.getHeapUsages', ['a-1', 'b-2'])).toStrictEqual([
       { totalSize: 2048, usedSize: 1024 },
       { totalSize: 2048, usedSize: 1024 },
     ])
@@ -73,9 +73,9 @@ test('does not attach foreign targets or query sessions belonging to another con
   const { debuggerApi, webContents } = fixture()
   const first = create(webContents)
   const second = create(webContents)
-  expect(await first.execute('WorkerMemory.attach', ['foreign'])).toEqual([null])
+  expect(await first.execute('WorkerMemory.attach', ['foreign'])).toStrictEqual([null])
   await first.execute('WorkerMemory.attach', ['a'])
-  expect(await second.execute('WorkerMemory.getHeapUsages', ['a-1'])).toEqual([null])
+  expect(await second.execute('WorkerMemory.getHeapUsages', ['a-1'])).toStrictEqual([null])
   await second.execute('WorkerMemory.detach', ['a-1'])
   expect(debuggerApi.sendCommand).not.toHaveBeenCalledWith('Target.detachFromTarget', { sessionId: 'a-1' })
   await first.dispose()
@@ -105,7 +105,7 @@ test('cleans up a target attachment that completes after the connection closes',
   await new Promise((resolve) => setImmediate(resolve))
   await connection.dispose()
   pending.resolve({ sessionId: 'late-session' })
-  expect(await request).toEqual([null])
+  expect(await request).toStrictEqual([null])
   expect(debuggerApi.sendCommand).toHaveBeenCalledWith('Target.detachFromTarget', { sessionId: 'late-session' })
   expect(debuggerApi.sendCommand.mock.calls.filter(([method]) => method === 'Runtime.evaluate')).toHaveLength(0)
 })
@@ -119,7 +119,7 @@ test('isolates failed measurements and releases removed sessions', async () => {
     if (args[0] === 'Runtime.getHeapUsage' && args[2] === 'a-1') throw new Error('target closed')
     return original(...args)
   })
-  expect(await connection.execute('WorkerMemory.getHeapUsages', ['a-1', 'b-2'])).toEqual([null, { totalSize: 2048, usedSize: 1024 }])
+  expect(await connection.execute('WorkerMemory.getHeapUsages', ['a-1', 'b-2'])).toStrictEqual([null, { totalSize: 2048, usedSize: 1024 }])
   await connection.execute('WorkerMemory.detach', ['a-1'])
   await connection.dispose()
   expect(debuggerApi.sendCommand.mock.calls.filter(([method]) => method === 'Target.detachFromTarget')).toHaveLength(3)

@@ -9,7 +9,7 @@ test('parses user/system ticks without being confused by spaces or parentheses i
   fields[11] = '30'
   fields[12] = '20'
   fields[19] = '123'
-  expect(parse(`42 (worker (a) b) ${fields.join(' ')}`, 1000)).toEqual({ ...sample, ticks: 50 })
+  expect(parse(`42 (worker (a) b) ${fields.join(' ')}`, 1000)).toStrictEqual({ ...sample, ticks: 50 })
   expect(parse('missing counters', 1000)).toBeUndefined()
   expect(parse('42 (worker) R', 1000)).toBeUndefined()
 })

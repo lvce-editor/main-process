@@ -2,7 +2,7 @@ import { expect, test } from '@jest/globals'
 import * as ParseCliArgs from '../src/parts/ParseCliArgs/ParseCliArgs.ts'
 
 test('parseCliArgs', () => {
-  expect(ParseCliArgs.parseCliArgs(['/usr/lib/lvce-oss/lvce-oss', '/test/'])).toEqual({
+  expect(ParseCliArgs.parseCliArgs(['/usr/lib/lvce-oss/lvce-oss', '/test/'])).toStrictEqual({
     _: ['/test/'],
     'built-in-self-test': false,
     'cpu-profile': false,

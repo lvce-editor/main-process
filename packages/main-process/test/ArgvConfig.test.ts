@@ -21,7 +21,7 @@ test('parseArgvConfig converts object values into command line arguments', () =>
       "sandbox": false,
       "port": 3000
     }`),
-  ).toEqual(['--link=/test/one', '--link=/test/two', '--disable-custom-worker-paths', '--port=3000'])
+  ).toStrictEqual(['--link=/test/one', '--link=/test/two', '--disable-custom-worker-paths', '--port=3000'])
 })
 
 test('parseArgvConfig rejects unsupported values', () => {
@@ -37,13 +37,13 @@ test('load reads argv.json once per process', async () => {
   await writeFile(path, '{"link": "/test/extension"}')
   const env = {}
 
-  await expect(ArgvConfig.load(path, env)).resolves.toEqual(['--link=/test/extension'])
-  await expect(ArgvConfig.load(path, env)).resolves.toEqual([])
+  await expect(ArgvConfig.load(path, env)).resolves.toStrictEqual(['--link=/test/extension'])
+  await expect(ArgvConfig.load(path, env)).resolves.toStrictEqual([])
 })
 
 test('load ignores a missing argv.json file', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'lvce-argv-config-'))
   temporaryDirectories.push(directory)
 
-  await expect(ArgvConfig.load(join(directory, 'missing.json'), {})).resolves.toEqual([])
+  await expect(ArgvConfig.load(join(directory, 'missing.json'), {})).resolves.toStrictEqual([])
 })

@@ -126,7 +126,7 @@ test('createWebContentsView attaches event listeners before returning', async ()
     },
   })
   expect(addChildView).toHaveBeenLastCalledWith(popupView, 0)
-  expect(ElectronWebContentsViewState.get(2)).toEqual({ browserWindow, view: popupView })
+  expect(ElectronWebContentsViewState.get(2)).toStrictEqual({ browserWindow, view: popupView })
   expect(send).toHaveBeenLastCalledWith(1, 'ElectronBrowserView.handleWindowOpen', 1, 2, 'https://accounts.google.com', 'new-window')
 })
 
@@ -165,7 +165,7 @@ test('creates the native view in the requesting window even when another window 
   expect(windowFromId).toHaveBeenCalledWith(7)
   expect(requestingWindow.contentView.addChildView).toHaveBeenCalledWith(view, 0)
   expect(addChildView).not.toHaveBeenCalled()
-  expect(ElectronWebContentsViewState.get(1)).toEqual({ browserWindow: requestingWindow, view })
+  expect(ElectronWebContentsViewState.get(1)).toStrictEqual({ browserWindow: requestingWindow, view })
 })
 
 test.each([null, { isDestroyed: () => true }])(
@@ -190,7 +190,7 @@ test('repeated restoration reuses the attached native view without changing its 
   expect(setBounds).not.toHaveBeenCalled()
   expect(webContents.loadURL).not.toHaveBeenCalled()
   expect(listenerAttach).not.toHaveBeenCalled()
-  expect(ElectronWebContentsViewState.get(1)).toEqual({ browserWindow, view })
+  expect(ElectronWebContentsViewState.get(1)).toStrictEqual({ browserWindow, view })
 })
 
 test('restoration rejects a native view owned by another window', async () => {
@@ -200,7 +200,7 @@ test('restoration rejects a native view owned by another window', async () => {
   await expect(ElectronWebContentsView.createWebContentsView(1, 8)).rejects.toThrow('another window')
   expect(createView).not.toHaveBeenCalled()
   expect(addChildView).not.toHaveBeenCalled()
-  expect(ElectronWebContentsViewState.get(1)).toEqual({ browserWindow, view })
+  expect(ElectronWebContentsViewState.get(1)).toStrictEqual({ browserWindow, view })
 })
 
 test('a missing restore ID creates a new native view for an ordinary reload', async () => {

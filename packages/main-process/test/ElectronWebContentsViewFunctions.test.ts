@@ -26,7 +26,7 @@ test('hides and restores a browser page without detaching its native surface', a
   await ElectronWebContentsViewFunctions.show(42)
   await ElectronWebContentsViewFunctions.show(42)
 
-  expect(view.setVisible.mock.calls).toEqual([[false], [true], [true]])
+  expect(view.setVisible.mock.calls).toStrictEqual([[false], [true], [true]])
   expect(contentView.removeChildView).not.toHaveBeenCalled()
   expect(contentView.addChildView).not.toHaveBeenCalled()
 })
@@ -50,7 +50,7 @@ test('attaches a detached browser page to its registered owner before showing it
 
   expect(contentView.addChildView).toHaveBeenCalledWith(view)
   expect(view.setVisible).toHaveBeenCalledWith(true)
-  expect(events).toEqual(['attached', 'visible'])
+  expect(events).toStrictEqual(['attached', 'visible'])
 })
 
 test('ignores visibility commands for disposed browser pages', () => {
@@ -64,7 +64,7 @@ test('stores fallthrough keybindings instead of the wrapped web contents view', 
 
   ElectronWebContentsViewFunctions.setFallThroughKeyBindings(view, keyBindings)
 
-  expect(ElectronWebContentsViewState.getFallthroughKeyBindings()).toEqual(keyBindings)
+  expect(ElectronWebContentsViewState.getFallthroughKeyBindings()).toStrictEqual(keyBindings)
 })
 
 test('capturePage returns png bytes', async () => {
@@ -152,7 +152,7 @@ test('getStats includes the web contents audio state', () => {
     },
   } as unknown as Electron.BrowserView
 
-  expect(ElectronWebContentsViewFunctions.getStats(view)).toEqual({
+  expect(ElectronWebContentsViewFunctions.getStats(view)).toStrictEqual({
     canGoBack: false,
     canGoForward: true,
     isAudioMuted: true,
@@ -185,7 +185,7 @@ test('getStats includes the renderer working set in bytes when requested', () =>
     },
   } as unknown as Electron.BrowserView
 
-  expect(ElectronWebContentsViewFunctions.getStats(view, true)).toEqual({
+  expect(ElectronWebContentsViewFunctions.getStats(view, true)).toStrictEqual({
     canGoBack: false,
     canGoForward: false,
     isAudioMuted: false,
@@ -203,7 +203,7 @@ test('pressKey focuses the page and sends matching native key events', () => {
   const view = { webContents: { focus, isDestroyed: () => false, sendInputEvent } } as unknown as Electron.WebContentsView
   ElectronWebContentsViewFunctions.pressKey(view, 'L', ['shift'])
   expect(focus).toHaveBeenCalledTimes(1)
-  expect(sendInputEvent.mock.calls).toEqual([
+  expect(sendInputEvent.mock.calls).toStrictEqual([
     [{ keyCode: 'L', modifiers: ['shift'], type: 'keyDown' }],
     [{ keyCode: 'L', modifiers: ['shift'], type: 'keyUp' }],
   ])
@@ -233,7 +233,7 @@ test.each(['UnknownVizError', 'VizSentEmptyBitmap', 'Current display surface not
     const { png, view, webContents } = createCaptureView()
     webContents.capturePage.mockRejectedValueOnce(new Error(message))
 
-    await expect(ElectronWebContentsViewFunctions.capturePage(view)).resolves.toEqual(png)
+    await expect(ElectronWebContentsViewFunctions.capturePage(view)).resolves.toStrictEqual(png)
     expect(webContents.invalidate).toHaveBeenCalledTimes(1)
     expect(webContents.capturePage).toHaveBeenCalledTimes(2)
   },
@@ -243,7 +243,7 @@ test('capturePage retries an empty native image instead of returning a blank ove
   const { png, view, webContents } = createCaptureView()
   webContents.capturePage.mockResolvedValueOnce({ isEmpty: () => true, toPNG: () => new Uint8Array() })
 
-  await expect(ElectronWebContentsViewFunctions.capturePage(view)).resolves.toEqual(png)
+  await expect(ElectronWebContentsViewFunctions.capturePage(view)).resolves.toStrictEqual(png)
   expect(webContents.invalidate).toHaveBeenCalledTimes(1)
   expect(webContents.capturePage).toHaveBeenCalledTimes(2)
 })
@@ -294,8 +294,8 @@ test('capturePage shares concurrent captures but captures again after completion
   const second = ElectronWebContentsViewFunctions.capturePage(view)
   expect(webContents.capturePage).toHaveBeenCalledTimes(1)
   pending.resolve(image)
-  await expect(Promise.all([first, second])).resolves.toEqual([png, png])
-  await expect(ElectronWebContentsViewFunctions.capturePage(view)).resolves.toEqual(png)
+  await expect(Promise.all([first, second])).resolves.toStrictEqual([png, png])
+  await expect(ElectronWebContentsViewFunctions.capturePage(view)).resolves.toStrictEqual(png)
   expect(webContents.capturePage).toHaveBeenCalledTimes(2)
 })
 
@@ -304,7 +304,7 @@ test('capturePage releases a failed pending capture so the next request can reco
   webContents.capturePage.mockRejectedValue(new Error('UnknownVizError'))
   await expect(ElectronWebContentsViewFunctions.capturePage(view)).rejects.toThrow('UnknownVizError')
   webContents.capturePage.mockResolvedValue(image)
-  await expect(ElectronWebContentsViewFunctions.capturePage(view)).resolves.toEqual(png)
+  await expect(ElectronWebContentsViewFunctions.capturePage(view)).resolves.toStrictEqual(png)
   expect(webContents.capturePage).toHaveBeenCalledTimes(3)
 })
 

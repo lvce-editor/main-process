@@ -28,8 +28,8 @@ test('applies the selected appearance and restores the original window colors', 
   expect(window.setBackgroundColor).toHaveBeenCalledTimes(1)
   WindowAppearance.set(browserWindow, null)
 
-  expect(window.setBackgroundColor.mock.calls).toEqual([['#ffffff'], ['#101820']])
-  expect(window.setTitleBarOverlay.mock.calls).toEqual(
+  expect(window.setBackgroundColor.mock.calls).toStrictEqual([['#ffffff'], ['#101820']])
+  expect(window.setTitleBarOverlay.mock.calls).toStrictEqual(
     process.platform === 'darwin' ? [] : [[{ color: '#00000000', height: 29, symbolColor: '#202124' }], [titleBarOverlay]],
   )
 })
@@ -41,6 +41,6 @@ test('clears the previous appearance when a new main-frame document loads', () =
 
   WindowAppearance.set(browserWindow, 'board')
   window.webContents.emit('did-navigate', {}, 'lvce-oss://-/')
-  expect(window.setBackgroundColor.mock.calls).toEqual([['#ffffff'], ['#101820']])
+  expect(window.setBackgroundColor.mock.calls).toStrictEqual([['#ffffff'], ['#101820']])
   expect(window.setTitleBarOverlay).not.toHaveBeenCalled()
 })

@@ -29,9 +29,9 @@ test('retries worker thread discovery after a transient trace failure', async ()
   const webContents = { debugger: debuggerApi, getOSProcessId: () => 123 } as unknown as Electron.WebContents
   const cpu = create(webContents)
   try {
-    expect(await cpu.get(['target'])).toEqual([null])
-    expect(await cpu.get(['target'])).toEqual([null])
-    expect(await cpu.get(['target'])).toEqual([0])
+    expect(await cpu.get(['target'])).toStrictEqual([null])
+    expect(await cpu.get(['target'])).toStrictEqual([null])
+    expect(await cpu.get(['target'])).toStrictEqual([0])
     expect(getThreads).toHaveBeenCalledTimes(2)
   } finally {
     await cpu.dispose()

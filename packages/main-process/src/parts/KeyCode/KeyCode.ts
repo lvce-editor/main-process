@@ -76,6 +76,7 @@ export const F13 = 69
 export const F14 = 70
 export const F15 = 71
 export const F16 = 72
+// eslint-disable-next-line best-practices/no-duplicate-const-enum-values -- F17 has shared F16's code 72 across renderer-process and main-process; changing it needs a coordinated update
 export const F17 = 72
 export const F18 = 74
 export const F19 = 75

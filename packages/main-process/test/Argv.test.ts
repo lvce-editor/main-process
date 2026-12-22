@@ -8,7 +8,7 @@ test('prepend adds config arguments before explicit command line arguments', () 
 
     Argv.prepend(['--link=/test/extension', '--theme=configured'])
 
-    expect(Argv.argv).toEqual(['/usr/bin/lvce', '--link=/test/extension', '--theme=configured', '--theme=explicit'])
+    expect(Argv.argv).toStrictEqual(['/usr/bin/lvce', '--link=/test/extension', '--theme=configured', '--theme=explicit'])
   } finally {
     Argv.argv.splice(0, Argv.argv.length, ...originalArgv)
   }
@@ -20,7 +20,7 @@ test('prepend preserves the Electron development application path', () => {
 
     Argv.prepend(['--link=/test/extension'])
 
-    expect(Argv.argv).toEqual(['/test/node_modules/electron/dist/electron', '.', '--link=/test/extension', '--theme=explicit'])
+    expect(Argv.argv).toStrictEqual(['/test/node_modules/electron/dist/electron', '.', '--link=/test/extension', '--theme=explicit'])
   } finally {
     Argv.argv.splice(0, Argv.argv.length, ...originalArgv)
   }

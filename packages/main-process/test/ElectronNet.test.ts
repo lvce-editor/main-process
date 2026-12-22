@@ -17,7 +17,7 @@ test('getJson fetches and parses JSON', async () => {
   const json = ['query', ['query result']]
   jest.mocked(electron.net.fetch).mockResolvedValue(Response.json(json))
 
-  await expect(ElectronNet.getJson('https://example.com/data.json')).resolves.toEqual(json)
+  await expect(ElectronNet.getJson('https://example.com/data.json')).resolves.toStrictEqual(json)
   expect(electron.net.fetch).toHaveBeenCalledWith('https://example.com/data.json')
 })
 

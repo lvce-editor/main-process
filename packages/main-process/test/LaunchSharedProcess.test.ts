@@ -82,7 +82,7 @@ test('launchSharedProcess - does not log when shared process exits with code 0',
 
   listeners.exit(0)
 
-  expect(sharedProcessExitedLogs()).toEqual([])
+  expect(sharedProcessExitedLogs()).toStrictEqual([])
   expect(mockExit).toHaveBeenCalledWith(0)
 })
 
@@ -91,7 +91,7 @@ test('launchSharedProcess - logs and exits with the code when shared process exi
 
   listeners.exit(1)
 
-  expect(sharedProcessExitedLogs()).toEqual([['[main process] shared process exited with code 1']])
+  expect(sharedProcessExitedLogs()).toStrictEqual([['[main process] shared process exited with code 1']])
   expect(mockExit).toHaveBeenCalledWith(1)
 })
 
@@ -100,7 +100,7 @@ test('launchSharedProcess - logs when shared process exits without a code', asyn
 
   listeners.exit(null)
 
-  expect(sharedProcessExitedLogs()).toEqual([['[main process] shared process exited with code null']])
+  expect(sharedProcessExitedLogs()).toStrictEqual([['[main process] shared process exited with code null']])
   expect(mockExit).toHaveBeenCalledWith(null)
 })
 
@@ -110,7 +110,7 @@ test('launchSharedProcess - completes startup cpu profile on code 0 without logg
 
   listeners.exit(0)
 
-  expect(sharedProcessExitedLogs()).toEqual([])
+  expect(sharedProcessExitedLogs()).toStrictEqual([])
   expect(mockCompleteProfile).toHaveBeenCalledWith('Shared process exited with code 0')
   expect(mockExit).not.toHaveBeenCalled()
 })

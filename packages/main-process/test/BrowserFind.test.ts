@@ -23,9 +23,9 @@ test('waits for the matching final result and cleans up listeners', async () => 
   result(contents, 1, false)
   expect(contents.listenerCount('found-in-page')).toBe(1)
   result(contents, 1)
-  await expect(search).resolves.toEqual({ activeMatchOrdinal: 2, matches: 3 })
+  await expect(search).resolves.toStrictEqual({ activeMatchOrdinal: 2, matches: 3 })
   expect(contents.findInPage).toHaveBeenCalledWith('needle', { findNext: false, forward: false, matchCase: true })
-  expect(contents.eventNames()).toEqual([])
+  expect(contents.eventNames()).toStrictEqual([])
 })
 
 test('superseding a search settles the old request and ignores its reply', async () => {
@@ -36,18 +36,18 @@ test('superseding a search settles the old request and ignores its reply', async
   result(contents, 1)
   expect(contents.listenerCount('found-in-page')).toBe(1)
   result(contents, 2)
-  await expect(second).resolves.toEqual({ activeMatchOrdinal: 2, matches: 3 })
-  expect(contents.eventNames()).toEqual([])
+  await expect(second).resolves.toStrictEqual({ activeMatchOrdinal: 2, matches: 3 })
+  expect(contents.eventNames()).toStrictEqual([])
 })
 
 test('clearing the query cancels pending work and clears native highlights', async () => {
   const { contents, view } = createView()
   const search = BrowserFind.find(view, 'a')
-  await expect(BrowserFind.find(view, '')).resolves.toEqual({ activeMatchOrdinal: 0, matches: 0 })
+  await expect(BrowserFind.find(view, '')).resolves.toStrictEqual({ activeMatchOrdinal: 0, matches: 0 })
   await expect(search).resolves.toBeUndefined()
   expect(contents.findInPage).toHaveBeenCalledTimes(1)
   expect(contents.stopFindInPage).toHaveBeenCalledWith('clearSelection')
-  expect(contents.eventNames()).toEqual([])
+  expect(contents.eventNames()).toStrictEqual([])
 })
 
 test.each(['destroyed', 'render-process-gone'])('%s settles pending work', async (event) => {
@@ -55,7 +55,7 @@ test.each(['destroyed', 'render-process-gone'])('%s settles pending work', async
   const search = BrowserFind.find(view, 'a')
   contents.emit(event)
   await expect(search).resolves.toBeUndefined()
-  expect(contents.eventNames()).toEqual([])
+  expect(contents.eventNames()).toStrictEqual([])
 })
 
 test('only main frame document navigation cancels a search', async () => {
@@ -66,7 +66,7 @@ test('only main frame document navigation cancels a search', async () => {
   expect(contents.listenerCount('found-in-page')).toBe(1)
   contents.emit('did-start-navigation', {}, 'url', false, true)
   await expect(search).resolves.toBeUndefined()
-  expect(contents.eventNames()).toEqual([])
+  expect(contents.eventNames()).toStrictEqual([])
 })
 
 test('synchronous failures release listeners', async () => {
@@ -75,5 +75,5 @@ test('synchronous failures release listeners', async () => {
     throw new Error('failed')
   })
   await expect(BrowserFind.find(view, 'a')).rejects.toThrow('failed')
-  expect(contents.eventNames()).toEqual([])
+  expect(contents.eventNames()).toStrictEqual([])
 })

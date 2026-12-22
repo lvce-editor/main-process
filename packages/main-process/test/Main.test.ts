@@ -62,7 +62,7 @@ const Main = await import('../src/parts/Main/Main.ts')
 test('configures Electron paths before reading configuration', async () => {
   await Main.main()
 
-  expect(calls).toEqual(['configure', 'load', 'hydrate'])
+  expect(calls).toStrictEqual(['configure', 'load', 'hydrate'])
   expect(AppPaths.configure).toHaveBeenCalledWith({
     crashDumpsPath: '/test/config/lvce/electron/Crashpad',
     logsPath: '/test/state/lvce/logs',

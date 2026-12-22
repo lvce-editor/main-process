@@ -41,5 +41,5 @@ test('runs startup restoration after showing the loaded window', () => {
     order.push('restore')
   })
   window.webContents.emit('did-finish-load')
-  expect(order).toEqual(['show', 'restore'])
+  expect(order).toStrictEqual(['show', 'restore'])
 })

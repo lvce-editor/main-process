@@ -38,13 +38,13 @@ test('persists encrypted credentials, lists metadata, updates and deletes indepe
   const content = await fs.readFile(path, 'utf8')
   expect(content).not.toContain(credential.password)
   expect(content).not.toContain(credential.username)
-  expect(await Storage.list()).toEqual([{ origin: credential.origin, username: credential.username }])
-  expect(await Storage.get(credential.origin, credential.username)).toEqual(credential)
+  expect(await Storage.list()).toStrictEqual([{ origin: credential.origin, username: credential.username }])
+  expect(await Storage.get(credential.origin, credential.username)).toStrictEqual(credential)
   await Storage.save({ ...credential, password: 'updated-secret' })
-  expect(await Storage.get(credential.origin, credential.username)).toEqual({ ...credential, password: 'updated-secret' })
+  expect(await Storage.get(credential.origin, credential.username)).toStrictEqual({ ...credential, password: 'updated-secret' })
   expect(await Storage.get('https://other.test', credential.username)).toBeUndefined()
   await Storage.remove(credential.origin, credential.username)
-  expect(await Storage.list()).toEqual([])
+  expect(await Storage.list()).toStrictEqual([])
 })
 
 test.each(['basic_text', 'unknown'])('rejects insecure backend %s before reading or encrypting', async (value) => {
@@ -77,7 +77,7 @@ test('serializes concurrent updates without losing accounts', async () => {
   await Promise.all([Storage.remove(credential.origin, 'user0'), Storage.save({ ...credential, username: 'last' })])
   expect(await Storage.list()).toHaveLength(8)
   expect(await Storage.get(credential.origin, 'user0')).toBeUndefined()
-  expect(await Storage.get(credential.origin, 'last')).toEqual({ ...credential, username: 'last' })
+  expect(await Storage.get(credential.origin, 'last')).toStrictEqual({ ...credential, username: 'last' })
 })
 
 test('failed atomic replacement preserves the previous vault and queue recovers', async () => {
@@ -86,7 +86,7 @@ test('failed atomic replacement preserves the previous vault and queue recovers'
   rename.mockRejectedValueOnce(new Error('disk failure'))
   await expect(Storage.save({ ...credential, password: 'replacement' })).rejects.toThrow('disk failure')
   expect(await fs.readFile(path, 'utf8')).toBe(original)
-  expect(await fs.readdir(directory)).toEqual(['website-passwords.json'])
+  expect(await fs.readdir(directory)).toStrictEqual(['website-passwords.json'])
   await Storage.save({ ...credential, username: 'bob' })
   expect(await Storage.list()).toHaveLength(2)
 })
@@ -99,7 +99,7 @@ test('corrupt vault is not overwritten and errors do not expose its content', as
 
 test('navigation or disposal while queued prevents saving', async () => {
   await Storage.save(credential, () => false)
-  expect(await Storage.list()).toEqual([])
+  expect(await Storage.list()).toStrictEqual([])
 })
 
 test('rejects insecure and noncanonical origins', async () => {

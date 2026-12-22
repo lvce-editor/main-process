@@ -53,7 +53,7 @@ test('list returns secret metadata without values', async () => {
     }),
   )
 
-  await expect(SecretStorage.list()).resolves.toEqual([
+  await expect(SecretStorage.list()).resolves.toStrictEqual([
     { extensionId: 'other.extension', key: 'credential' },
     { extensionId: 'sample.extension', key: 'token' },
   ])

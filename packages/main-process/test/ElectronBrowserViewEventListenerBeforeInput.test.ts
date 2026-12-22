@@ -38,7 +38,7 @@ test.each([
 
   const result = ElectronBrowserViewEventListenerBeforeInput.handler({ preventDefault }, createInput({ key, shift }), webContentsId)
 
-  expect(result).toEqual({ messages: [], result: undefined })
+  expect(result).toStrictEqual({ messages: [], result: undefined })
   expect(preventDefault).toHaveBeenCalledTimes(1)
   expect(webContents.getZoomLevel).toHaveBeenCalledTimes(1)
   expect(webContents.setZoomLevel).toHaveBeenCalledTimes(1)
@@ -52,7 +52,7 @@ test('zooms out for Ctrl+-', () => {
 
   const result = ElectronBrowserViewEventListenerBeforeInput.handler({ preventDefault }, createInput({ key: '-', shift: false }), webContentsId)
 
-  expect(result).toEqual({ messages: [], result: undefined })
+  expect(result).toStrictEqual({ messages: [], result: undefined })
   expect(preventDefault).toHaveBeenCalledTimes(1)
   expect(webContents.getZoomLevel).toHaveBeenCalledTimes(1)
   expect(webContents.setZoomLevel).toHaveBeenCalledTimes(1)
@@ -70,7 +70,7 @@ test('does not zoom without Ctrl', () => {
     webContentsId,
   )
 
-  expect(result).toEqual({ messages: [], result: undefined })
+  expect(result).toStrictEqual({ messages: [], result: undefined })
   expect(preventDefault).not.toHaveBeenCalled()
   expect(webContents.getZoomLevel).not.toHaveBeenCalled()
   expect(webContents.setZoomLevel).not.toHaveBeenCalled()
@@ -83,7 +83,7 @@ test('does not zoom for key-up events', () => {
 
   const result = ElectronBrowserViewEventListenerBeforeInput.handler({ preventDefault }, createInput({ type: 'keyUp' }), webContentsId)
 
-  expect(result).toEqual({ messages: [], result: undefined })
+  expect(result).toStrictEqual({ messages: [], result: undefined })
   expect(preventDefault).not.toHaveBeenCalled()
   expect(webContents.getZoomLevel).not.toHaveBeenCalled()
   expect(webContents.setZoomLevel).not.toHaveBeenCalled()
@@ -95,7 +95,7 @@ test('forwards a registered Ctrl+Tab keybinding', () => {
 
   const result = ElectronBrowserViewEventListenerBeforeInput.handler({ preventDefault }, createInput({ key: 'Tab', shift: false }), webContentsId)
 
-  expect(result).toEqual({ messages: [['handleKeyBinding', 2050]], result: undefined })
+  expect(result).toStrictEqual({ messages: [['handleKeyBinding', 2050]], result: undefined })
   expect(preventDefault).toHaveBeenCalledTimes(1)
 })
 
@@ -109,7 +109,7 @@ test('forwards a registered Command+Tab keybinding on macOS', () => {
     webContentsId,
   )
 
-  expect(result).toEqual({ messages: [['handleKeyBinding', 2050]], result: undefined })
+  expect(result).toStrictEqual({ messages: [['handleKeyBinding', 2050]], result: undefined })
   expect(preventDefault).toHaveBeenCalledTimes(1)
 })
 
@@ -121,6 +121,6 @@ test('leaves period to the page so its editing target can be checked', () => {
     createInput({ control: false, key: '.', shift: false }),
     webContentsId,
   )
-  expect(result).toEqual({ messages: [], result: undefined })
+  expect(result).toStrictEqual({ messages: [], result: undefined })
   expect(preventDefault).not.toHaveBeenCalled()
 })
