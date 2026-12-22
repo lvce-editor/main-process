@@ -123,16 +123,35 @@ export const createWebContentsView = async (restoreId = 0, windowId = 0, connect
   return view.webContents.id
 }
 
+const connectionPorts = new Map<number, unknown>()
+
+const closeConnection = async (connectionId: number): Promise<void> => {
+  connectionPorts.delete(connectionId)
+  RpcRegistry.remove(connectionId)
+  await disposeWebContentsViewsForConnection(connectionId)
+}
+
 export const handleMessagePort = async (messagePort, connectionId) => {
-  await HandleElectronMessagePort.handleElectronMessagePort(messagePort, connectionId)
+  // A window reuses its connection id when its worker restarts, and the close event of the
+  // previous port can arrive later. Clean up here, so that event cannot affect the new connection.
+  if (connectionPorts.has(connectionId)) {
+    await closeConnection(connectionId)
+  }
+  connectionPorts.set(connectionId, messagePort)
   const handleClose = async () => {
-    await disposeWebContentsViewsForConnection(connectionId)
-    RpcRegistry.remove(connectionId)
+    if (connectionPorts.get(connectionId) === messagePort) {
+      await closeConnection(connectionId)
+    }
   }
   if ('addEventListener' in messagePort) {
     messagePort.addEventListener('close', handleClose, { once: true })
   } else if ('once' in messagePort) {
     messagePort.once('close', handleClose)
+  }
+  await HandleElectronMessagePort.handleElectronMessagePort(messagePort, connectionId)
+  if (!connectionPorts.has(connectionId)) {
+    // The port closed while the rpc was being created.
+    RpcRegistry.remove(connectionId)
   }
 }
 
