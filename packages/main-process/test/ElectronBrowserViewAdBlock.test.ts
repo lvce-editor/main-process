@@ -33,7 +33,7 @@ test.each([
   'https://securepubads.g.doubleclick.net/pagead/managed/gpt',
   'https://subdomain.safeframe.googlesyndication.com/safeframe/container.html',
 ])('blocks an observed SoundCloud advertising request: %s', (url) => {
-  expect(getResponse(url)).toEqual({ cancel: true })
+  expect(getResponse(url)).toStrictEqual({ cancel: true })
 })
 
 test.each([
@@ -42,5 +42,5 @@ test.each([
   'https://playback.media-streaming.soundcloud.cloud/media/example/128/track.mp3',
   'https://soundcloud.com/photay/communication',
 ])('allows SoundCloud page, API, and audio requests: %s', (url) => {
-  expect(getResponse(url, 'xhr')).toEqual({})
+  expect(getResponse(url, 'xhr')).toStrictEqual({})
 })

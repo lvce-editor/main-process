@@ -50,7 +50,7 @@ test('activation during a pending freeze always sends active afterwards', async 
   const shown = BrowserFreeze.resume(contents as never)
   finish()
   await Promise.all([hidden, shown])
-  expect(contents.debugger.sendCommand.mock.calls).toEqual([
+  expect(contents.debugger.sendCommand.mock.calls).toStrictEqual([
     ['Page.setWebLifecycleState', { state: 'frozen' }],
     ['Page.setWebLifecycleState', { state: 'active' }],
   ])
@@ -71,7 +71,7 @@ test('reapplies freezing when a new document replaces a frozen page', async () =
   const navigationListener = contents.on.mock.calls.find(([name]) => name === 'did-navigate')?.[1] as () => void
   navigationListener()
   await BrowserFreeze.refresh(contents as never)
-  expect(contents.debugger.sendCommand.mock.calls).toEqual([
+  expect(contents.debugger.sendCommand.mock.calls).toStrictEqual([
     ['Page.setWebLifecycleState', { state: 'frozen' }],
     ['Page.setWebLifecycleState', { state: 'frozen' }],
   ])

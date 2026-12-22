@@ -13,7 +13,7 @@ test('formatMessage', () => {
     sourceId: 'file:///app/renderer.js',
   })
 
-  expect(JSON.parse(message)).toEqual({
+  expect(JSON.parse(message)).toStrictEqual({
     category: 'Window',
     level: 'error',
     line: 42,
@@ -31,7 +31,7 @@ test('formatMessage - no source', () => {
     sourceId: '',
   })
 
-  expect(JSON.parse(message)).toEqual({
+  expect(JSON.parse(message)).toStrictEqual({
     category: 'Window',
     level: 'info',
     line: 0,
@@ -77,7 +77,7 @@ test('addListener', () => {
   expect(webContents.on).toHaveBeenCalledWith('console-message', expect.any(Function))
   expect(webContents.on).toHaveBeenCalledWith('destroyed', expect.any(Function))
   expect(logger.log).toHaveBeenCalledTimes(1)
-  expect(JSON.parse(String(logger.log.mock.calls[0][0]))).toEqual({
+  expect(JSON.parse(String(logger.log.mock.calls[0][0]))).toStrictEqual({
     category: 'Window',
     level: 'warning',
     line: 7,

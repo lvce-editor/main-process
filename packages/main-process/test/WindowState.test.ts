@@ -4,7 +4,7 @@ import { getRestoredWindowOptions } from '../src/parts/WindowState/GetRestoredWi
 import { parseWindowState, trackWindowState } from '../src/parts/WindowState/WindowState.ts'
 
 test('parses valid window state', () => {
-  expect(parseWindowState('{"width":900,"height":700,"maximized":true}')).toEqual({ height: 700, maximized: true, width: 900 })
+  expect(parseWindowState('{"width":900,"height":700,"maximized":true}')).toStrictEqual({ height: 700, maximized: true, width: 900 })
 })
 
 test.each([
@@ -24,11 +24,14 @@ test.each([
 })
 
 test('does not restore bounds when there is no saved state', () => {
-  expect(getRestoredWindowOptions(undefined, { height: 800, width: 1200 })).toEqual({})
+  expect(getRestoredWindowOptions(undefined, { height: 800, width: 1200 })).toStrictEqual({})
 })
 
 test('limits restored dimensions to the available work area', () => {
-  expect(getRestoredWindowOptions({ height: 700, maximized: false, width: 1400 }, { height: 800, width: 1200 })).toEqual({ height: 700, width: 1200 })
+  expect(getRestoredWindowOptions({ height: 700, maximized: false, width: 1400 }, { height: 800, width: 1200 })).toStrictEqual({
+    height: 700,
+    width: 1200,
+  })
 })
 
 test('keeps the last normal bounds while the window is maximized', () => {
@@ -48,7 +51,7 @@ test('keeps the last normal bounds while the window is maximized', () => {
   bounds = { height: 1000, width: 1200 }
   events.emit('resize')
 
-  expect(tracker.getState()).toEqual({ height: 800, maximized: true, width: 1100 })
+  expect(tracker.getState()).toStrictEqual({ height: 800, maximized: true, width: 1100 })
   tracker.dispose()
   expect(events.listenerCount('resize')).toBe(0)
   expect(events.listenerCount('move')).toBe(0)

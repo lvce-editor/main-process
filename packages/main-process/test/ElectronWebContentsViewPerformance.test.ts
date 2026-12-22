@@ -59,7 +59,7 @@ test('only slows the exact SoundCloud player polling timer', () => {
   context.setTimeout(() => {}, 17)
   context.setTimeout(() => {}, 50)
 
-  expect(delays).toEqual([100, 16, 17, 50])
+  expect(delays).toStrictEqual([100, 16, 17, 50])
 })
 
 test('installing the SoundCloud timer optimization is idempotent', () => {
@@ -78,7 +78,7 @@ test('installing the SoundCloud timer optimization is idempotent', () => {
   ElectronWebContentsViewPerformance.installSoundCloudTimerOptimization(context)
   context.setTimeout(() => {}, 1000 / 60)
 
-  expect(delays).toEqual([100])
+  expect(delays).toStrictEqual([100])
 })
 
 test('the script also verifies the current page hostname', () => {
@@ -96,7 +96,7 @@ test('the script also verifies the current page hostname', () => {
   ElectronWebContentsViewPerformance.installSoundCloudTimerOptimization(context)
   context.setTimeout(() => {}, 1000 / 60)
 
-  expect(delays).toEqual([1000 / 60])
+  expect(delays).toStrictEqual([1000 / 60])
 })
 
 test('ignores an execution failure caused by a superseding navigation', async () => {

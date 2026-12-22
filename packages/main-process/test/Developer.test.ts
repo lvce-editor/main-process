@@ -11,7 +11,7 @@ test('getPerformanceEntries', () => {
       timeOrigin: 78,
     },
   })
-  expect(Developer.getPerformanceEntries()).toEqual({
+  expect(Developer.getPerformanceEntries()).toStrictEqual({
     entries: expect.any(Array),
     timeOrigin: expect.any(Number),
   })

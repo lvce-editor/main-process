@@ -12,7 +12,7 @@ test('mark', () => {
 
 test('measure', () => {
   Performance.mark('abc')
-  expect(Performance.getEntries()).toEqual([
+  expect(Performance.getEntries()).toStrictEqual([
     {
       detail: null,
       duration: 0,

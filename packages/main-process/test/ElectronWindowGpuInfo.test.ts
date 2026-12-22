@@ -27,7 +27,7 @@ test('open', async () => {
   await ElectronWindowGpuInfo.open()
 
   expect(browserWindows).toHaveLength(1)
-  expect(browserWindows[0].options).toEqual({
+  expect(browserWindows[0].options).toStrictEqual({
     height: 800,
     title: 'GPU Internals',
     webPreferences: {

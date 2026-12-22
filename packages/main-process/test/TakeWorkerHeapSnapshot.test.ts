@@ -137,8 +137,8 @@ test('takes a heap snapshot for the named worker', async () => {
   expect(electronDebugger.sendCommand).toHaveBeenNthCalledWith(7, 'Target.detachFromTarget', { sessionId: 'worker-session' })
   expect(electronDebugger.attach).toHaveBeenCalledTimes(1)
   expect(electronDebugger.detach).toHaveBeenCalledTimes(1)
-  expect(webContents.eventNames()).toEqual([])
-  expect(emitter.eventNames()).toEqual([])
+  expect(webContents.eventNames()).toStrictEqual([])
+  expect(emitter.eventNames()).toStrictEqual([])
 })
 
 test('takes a heap snapshot when Electron omits the worker parent frame id', async () => {
@@ -254,7 +254,7 @@ test('removes an incomplete snapshot', async () => {
   takeSnapshotError = new Error('Snapshot failed')
 
   await expect(takeWorkerHeapSnapshot(7, 'Extension API (Electron): sample.extension')).rejects.toThrow('Snapshot failed')
-  expect(readdirSync(downloadsPath)).toEqual([])
+  expect(readdirSync(downloadsPath)).toStrictEqual([])
 })
 
 const hang = async (): Promise<void> => {
@@ -290,10 +290,10 @@ test.each([
   stop()
 
   await expect(result).rejects.toThrow(message)
-  expect(readdirSync(downloadsPath)).toEqual([])
+  expect(readdirSync(downloadsPath)).toStrictEqual([])
   expect(electronDebugger.sendCommand).not.toHaveBeenCalledWith('Target.detachFromTarget', expect.anything())
   expect(electronDebugger.detach).toHaveBeenCalledTimes(1)
-  expect(webContents.eventNames()).toEqual([])
+  expect(webContents.eventNames()).toStrictEqual([])
   expect(emitter.listenerCount('message')).toBe(0)
   expect(emitter.listenerCount('detach')).toBe(0)
 })
@@ -308,7 +308,7 @@ test('refuses a snapshot that needs more memory than is available', async () => 
   )
   expect(electronDebugger.sendCommand).not.toHaveBeenCalledWith('HeapProfiler.takeHeapSnapshot', expect.anything(), expect.anything())
   expect(electronDebugger.sendCommand).toHaveBeenCalledWith('Target.detachFromTarget', { sessionId: 'worker-session' })
-  expect(readdirSync(downloadsPath)).toEqual([])
+  expect(readdirSync(downloadsPath)).toStrictEqual([])
   expect(electronDebugger.detach).toHaveBeenCalledTimes(1)
 })
 

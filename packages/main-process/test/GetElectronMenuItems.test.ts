@@ -16,5 +16,5 @@ test('editing actions retain their originating web contents and stop after dispo
 test('ordinary menu callbacks and disabled entries are preserved', () => {
   const click = jest.fn()
   const items = getElectronMenuItems([{ enabled: false, label: 'Reload' }], click)
-  expect(items).toEqual([{ click, enabled: false, label: 'Reload' }])
+  expect(items).toStrictEqual([{ click, enabled: false, label: 'Reload' }])
 })

@@ -18,14 +18,14 @@ test('listens for in-page navigation', () => {
 test('forwards main-frame in-page navigation', () => {
   const url = 'https://www.reddit.com/r/firefox/comments/123/post'
 
-  expect(ElectronBrowserViewEventListenerDidNavigateInPage.handler({}, url, true)).toEqual({
+  expect(ElectronBrowserViewEventListenerDidNavigateInPage.handler({}, url, true)).toStrictEqual({
     messages: [['handleDidNavigate', url]],
     result: undefined,
   })
 })
 
 test('ignores subframe in-page navigation', () => {
-  expect(ElectronBrowserViewEventListenerDidNavigateInPage.handler({}, 'https://example.com/frame', false)).toEqual({
+  expect(ElectronBrowserViewEventListenerDidNavigateInPage.handler({}, 'https://example.com/frame', false)).toStrictEqual({
     messages: [],
     result: undefined,
   })

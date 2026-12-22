@@ -41,7 +41,7 @@ test('createElectronUtilityProcessRpc - tracks utility process until exit', asyn
   })
 
   expect(result).toBe(rpc)
-  expect(UtilityProcessState.getAll()).toEqual([
+  expect(UtilityProcessState.getAll()).toStrictEqual([
     [
       '123',
       {
@@ -53,7 +53,7 @@ test('createElectronUtilityProcessRpc - tracks utility process until exit', asyn
 
   handleExit?.()
 
-  expect(UtilityProcessState.getAll()).toEqual([])
+  expect(UtilityProcessState.getAll()).toStrictEqual([])
   expect(rawIpc.off).toHaveBeenCalledWith('exit', handleExit)
 })
 
@@ -71,5 +71,5 @@ test('createElectronUtilityProcessRpc - ignores rpc without process id', async (
     path: '/file-system-process.js',
   })
 
-  expect(UtilityProcessState.getAll()).toEqual([])
+  expect(UtilityProcessState.getAll()).toStrictEqual([])
 })

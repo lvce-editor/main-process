@@ -62,7 +62,7 @@ test('matches a unique runtime name when workers have duplicate target titles', 
 
   const result = await getWorkerMemoryUsage(7, 'Editor Worker [worker-2]')
 
-  expect(result).toEqual({ totalSize: 2048, usedSize: 1234 })
+  expect(result).toStrictEqual({ totalSize: 2048, usedSize: 1234 })
   expect(debuggerApi.sendCommand).toHaveBeenCalledWith(
     'Runtime.evaluate',
     {

@@ -15,7 +15,7 @@ test('forwards favicon bytes without encoding them as a data url', async () => {
   const event = {}
   const webContents = { getURL: () => 'https://example.com', session: { fetch } }
 
-  await expect(ElectronBrowserViewEventListenerPageFaviconUpdated.handler(event, favicons, 12, webContents)).resolves.toEqual({
+  await expect(ElectronBrowserViewEventListenerPageFaviconUpdated.handler(event, favicons, 12, webContents)).resolves.toStrictEqual({
     messages: [['handlePageFaviconUpdated', [{ bytes: Uint8Array.from([0, 1, 2]), mimeType: 'image/png', url: 'https://example.com/icon-32.png' }]]],
     result: undefined,
   })
@@ -35,7 +35,7 @@ test('tries the next favicon candidate when the first request fails', async () =
   const event = {}
   const webContents = { getURL: () => 'https://example.com', session: { fetch } }
 
-  await expect(ElectronBrowserViewEventListenerPageFaviconUpdated.handler(event, favicons, 12, webContents)).resolves.toEqual({
+  await expect(ElectronBrowserViewEventListenerPageFaviconUpdated.handler(event, favicons, 12, webContents)).resolves.toStrictEqual({
     messages: [
       ['handlePageFaviconUpdated', [{ bytes: Uint8Array.from([3, 4, 5]), mimeType: 'image/x-icon', url: 'https://example.com/favicon.ico' }]],
     ],
@@ -55,7 +55,7 @@ test('preserves favicon candidates when they cannot be fetched', async () => {
   })
 
   try {
-    await expect(ElectronBrowserViewEventListenerPageFaviconUpdated.handler(event, favicons, 12, webContents)).resolves.toEqual({
+    await expect(ElectronBrowserViewEventListenerPageFaviconUpdated.handler(event, favicons, 12, webContents)).resolves.toStrictEqual({
       messages: [['handlePageFaviconUpdated', favicons]],
       result: undefined,
     })
@@ -82,7 +82,7 @@ test('falls back to the network when the session fetch does not settle', async (
   try {
     const result = ElectronBrowserViewEventListenerPageFaviconUpdated.handler(event, favicons, 12, webContents)
     await jest.advanceTimersByTimeAsync(2000)
-    await expect(result).resolves.toEqual({
+    await expect(result).resolves.toStrictEqual({
       messages: [
         [
           'handlePageFaviconUpdated',
@@ -113,7 +113,7 @@ test('does not forward a favicon after the page navigates', async () => {
 
   await expect(
     ElectronBrowserViewEventListenerPageFaviconUpdated.handler(event, ['https://example.com/favicon.png'], 12, webContents),
-  ).resolves.toEqual({
+  ).resolves.toStrictEqual({
     messages: [],
     result: undefined,
   })

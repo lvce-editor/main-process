@@ -29,7 +29,7 @@ test('sends navigation before loading the default origin favicon', async () => {
   const event = {}
   const webContents = { getURL: () => url }
 
-  expect(ElectronBrowserViewEventListenerDidNavigate.handler(event, url, 200, 'OK', 12, webContents)).toEqual({
+  expect(ElectronBrowserViewEventListenerDidNavigate.handler(event, url, 200, 'OK', 12, webContents)).toStrictEqual({
     messages: [['handleDidNavigate', url]],
     result: undefined,
   })
@@ -46,7 +46,7 @@ test('does not delay navigation when loading the default favicon fails', async (
   const webContents = { getURL: () => url }
   resolveNetworkFavicon.mockRejectedValueOnce(new Error('Failed to fetch'))
 
-  expect(ElectronBrowserViewEventListenerDidNavigate.handler(event, url, 200, 'OK', 12, webContents)).toEqual({
+  expect(ElectronBrowserViewEventListenerDidNavigate.handler(event, url, 200, 'OK', 12, webContents)).toStrictEqual({
     messages: [['handleDidNavigate', url]],
     result: undefined,
   })
@@ -68,7 +68,7 @@ test('does not send a fallback favicon after navigation', async () => {
       }),
   )
 
-  expect(ElectronBrowserViewEventListenerDidNavigate.handler(event, url, 200, 'OK', 12, webContents)).toEqual({
+  expect(ElectronBrowserViewEventListenerDidNavigate.handler(event, url, 200, 'OK', 12, webContents)).toStrictEqual({
     messages: [['handleDidNavigate', url]],
     result: undefined,
   })
@@ -85,7 +85,7 @@ test('does not replace a favicon reported by electron', async () => {
   const webContents = { getURL: () => url }
   has.mockReturnValue(true)
 
-  expect(ElectronBrowserViewEventListenerDidNavigate.handler(event, url, 200, 'OK', 12, webContents)).toEqual({
+  expect(ElectronBrowserViewEventListenerDidNavigate.handler(event, url, 200, 'OK', 12, webContents)).toStrictEqual({
     messages: [['handleDidNavigate', url]],
     result: undefined,
   })
@@ -106,7 +106,7 @@ test('keeps the fallback when electron reports a favicon while it loads', async 
   )
 
   const result = ElectronBrowserViewEventListenerDidNavigate.handler(event, url, 200, 'OK', 12, webContents)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     messages: [['handleDidNavigate', url]],
     result: undefined,
   })
@@ -124,7 +124,7 @@ test('reports the failed destination while the error page is displayed', () => {
   ElectronWebContentsViewState.setFailedNavigationUrl(12, failedNavigationUrl)
   const webContents = { getURL: () => errorPageUrl }
 
-  expect(ElectronBrowserViewEventListenerDidNavigate.handler({}, errorPageUrl, 200, 'OK', 12, webContents)).toEqual({
+  expect(ElectronBrowserViewEventListenerDidNavigate.handler({}, errorPageUrl, 200, 'OK', 12, webContents)).toStrictEqual({
     messages: [['handleDidNavigate', failedNavigationUrl]],
     result: undefined,
   })
@@ -136,7 +136,7 @@ test('clears a failed destination after a successful retry', () => {
   ElectronWebContentsViewState.setFailedNavigationUrl(12, failedNavigationUrl)
   const webContents = { getURL: () => failedNavigationUrl }
 
-  expect(ElectronBrowserViewEventListenerDidNavigate.handler({}, failedNavigationUrl, 200, 'OK', 12, webContents)).toEqual({
+  expect(ElectronBrowserViewEventListenerDidNavigate.handler({}, failedNavigationUrl, 200, 'OK', 12, webContents)).toStrictEqual({
     messages: [['handleDidNavigate', failedNavigationUrl]],
     result: undefined,
   })

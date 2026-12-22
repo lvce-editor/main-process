@@ -100,7 +100,7 @@ test('takes a ten second CPU profile of the extension host window', async () => 
   const result = await resultPromise
 
   expect(result).toBe(join(downloadsPath, 'Extension-Host-Window-7-123456.cpuprofile'))
-  expect(JSON.parse(readFileSync(result, 'utf8'))).toEqual(profile)
+  expect(JSON.parse(readFileSync(result, 'utf8'))).toStrictEqual(profile)
   expect(electronDebugger.sendCommand).toHaveBeenNthCalledWith(1, 'Profiler.enable', undefined, undefined)
   expect(electronDebugger.sendCommand).toHaveBeenNthCalledWith(2, 'Profiler.start', undefined, undefined)
   expect(electronDebugger.sendCommand).toHaveBeenNthCalledWith(3, 'Profiler.stop', undefined, undefined)
@@ -115,7 +115,7 @@ test('takes a ten second CPU profile of the named extension worker', async () =>
   const result = await resultPromise
 
   expect(result).toBe(join(downloadsPath, 'Extension-API-Electron-sample.extension-123456.cpuprofile'))
-  expect(JSON.parse(readFileSync(result, 'utf8'))).toEqual(profile)
+  expect(JSON.parse(readFileSync(result, 'utf8'))).toStrictEqual(profile)
   expect(electronDebugger.sendCommand).toHaveBeenNthCalledWith(1, 'Page.getFrameTree')
   expect(electronDebugger.sendCommand).toHaveBeenNthCalledWith(2, 'Target.getTargets')
   expect(electronDebugger.sendCommand).toHaveBeenNthCalledWith(3, 'Target.attachToTarget', {
@@ -171,6 +171,6 @@ test('does not leave a profile file when profiling fails', async () => {
   await jest.advanceTimersByTimeAsync(10_000)
   await resultPromise
 
-  expect(profileError).toEqual(new Error('Profiling failed'))
-  expect(readdirSync(downloadsPath)).toEqual([])
+  expect(profileError).toStrictEqual(new Error('Profiling failed'))
+  expect(readdirSync(downloadsPath)).toStrictEqual([])
 })

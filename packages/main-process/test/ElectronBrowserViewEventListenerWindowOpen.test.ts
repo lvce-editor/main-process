@@ -18,7 +18,7 @@ test.each(['background-tab', 'default', 'foreground-tab', 'new-window'])('create
     createWindow,
   )
 
-  expect(result.messages).toEqual([])
+  expect(result.messages).toStrictEqual([])
   expect(result.result.action).toBe('allow')
   expect(result.result.createWindow?.({ webPreferences: {} })).toBe(childWebContents)
   expect(createWindow).toHaveBeenCalledWith({ webPreferences: {} }, 'https://accounts.google.com/o/oauth2/v2/auth', disposition)
@@ -56,6 +56,6 @@ test('blocks unsupported protocols', () => {
     createWindow,
   )
 
-  expect(result).toEqual({ messages: [], result: { action: 'deny' } })
+  expect(result).toStrictEqual({ messages: [], result: { action: 'deny' } })
   expect(createWindow).not.toHaveBeenCalled()
 })

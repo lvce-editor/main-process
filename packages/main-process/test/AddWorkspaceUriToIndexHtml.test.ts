@@ -17,7 +17,7 @@ test('addWorkspaceUriToIndexHtml - writes the workspace uri into the Config elem
 
   const result = AddWorkspaceUriToIndexHtml.addWorkspaceUriToIndexHtml(html, 'file:///home/simon/project')
 
-  expect(readConfig(result)).toEqual({
+  expect(readConfig(result)).toStrictEqual({
     assetDir: '/f61cdf6',
     platform: 'electron',
     workspaceUri: 'file:///home/simon/project',

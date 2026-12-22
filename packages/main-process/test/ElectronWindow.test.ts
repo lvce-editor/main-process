@@ -148,8 +148,8 @@ test('executeWindowFunction - toggleDevtools - opens and closes from focused dev
   })
   expect(devtoolsWebContents.on).toHaveBeenCalledTimes(1)
   expect(devtoolsWebContents.on).toHaveBeenCalledWith('before-input-event', expect.any(Function))
-  expect(devtoolsClosedListener).toEqual(expect.any(Function))
-  expect(devtoolsDestroyedListener).toEqual(expect.any(Function))
+  expect(devtoolsClosedListener).toStrictEqual(expect.any(Function))
+  expect(devtoolsDestroyedListener).toStrictEqual(expect.any(Function))
 
   const event = {
     preventDefault: jest.fn(),
@@ -229,7 +229,7 @@ test('executeWindowFunction - toggleDevtools - waits for devtools-opened when de
   ElectronWindow.executeWindowFunction(1, 'toggleDevtools')
 
   expect(pageWebContents.once).toHaveBeenCalledWith('devtools-opened', expect.any(Function))
-  expect(devtoolsOpenedListener).toEqual(expect.any(Function))
+  expect(devtoolsOpenedListener).toStrictEqual(expect.any(Function))
 
   pageWebContents.devToolsWebContents = devtoolsWebContents
   devtoolsOpenedListener!()

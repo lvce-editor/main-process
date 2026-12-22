@@ -32,7 +32,7 @@ const fixture = () => {
 test('only maps explicitly requested workers in the owning frame and process, then removes listeners', async () => {
   const { debuggerApi, webContents } = fixture()
   const result = await get(webContents, new Set(['worker', 'foreign', 'other-process']), new AbortController().signal)
-  expect([...result]).toEqual([['worker', { pid: 100, tid: 123 }]])
+  expect([...result]).toStrictEqual([['worker', { pid: 100, tid: 123 }]])
   expect(debuggerApi.listenerCount('message')).toBe(0)
 })
 

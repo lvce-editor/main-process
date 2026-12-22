@@ -17,7 +17,7 @@ test('removes a child web contents view after it closes itself', () => {
   const view = { webContents: { id: 13 } }
   ElectronWebContentsViewState.add(13, browserWindow as unknown as Electron.BrowserWindow, view as unknown as Electron.WebContentsView)
 
-  expect(ElectronBrowserViewEventListenerDestroyed.handler({}, 13)).toEqual({
+  expect(ElectronBrowserViewEventListenerDestroyed.handler({}, 13)).toStrictEqual({
     messages: [['handleBrowserViewDestroyed']],
     result: undefined,
   })
@@ -36,7 +36,7 @@ test('does not access the browser window after it has been destroyed', () => {
   const view = { webContents: { id: 14 } }
   ElectronWebContentsViewState.add(14, browserWindow as unknown as Electron.BrowserWindow, view as unknown as Electron.WebContentsView)
 
-  expect(ElectronBrowserViewEventListenerDestroyed.handler({}, 14)).toEqual({
+  expect(ElectronBrowserViewEventListenerDestroyed.handler({}, 14)).toStrictEqual({
     messages: [['handleBrowserViewDestroyed']],
     result: undefined,
   })
@@ -45,7 +45,7 @@ test('does not access the browser window after it has been destroyed', () => {
 })
 
 test('does not forward a second close after an explicit dispose', () => {
-  expect(ElectronBrowserViewEventListenerDestroyed.handler({}, 15)).toEqual({
+  expect(ElectronBrowserViewEventListenerDestroyed.handler({}, 15)).toStrictEqual({
     messages: [],
     result: undefined,
   })

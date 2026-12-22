@@ -67,7 +67,7 @@ test('stopRecording - creates cache directory and saves readable trace', async (
 
   expect(dirname(tracePath)).toBe(join(testCacheDir, 'traces'))
   expect(basename(tracePath)).toMatch(/^trace-.+\.json$/)
-  expect(JSON.parse(await readFile(tracePath, 'utf8'))).toEqual({ traceEvents: [] })
+  expect(JSON.parse(await readFile(tracePath, 'utf8'))).toStrictEqual({ traceEvents: [] })
   expect(electron.contentTracing.stopRecording).toHaveBeenCalledWith(tracePath)
 })
 

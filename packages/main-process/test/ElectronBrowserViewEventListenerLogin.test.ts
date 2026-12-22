@@ -29,7 +29,7 @@ test('prevents the default login behavior and forwards a serializable challenge'
   )
 
   expect(event.preventDefault).toHaveBeenCalledTimes(1)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     messages: [
       [
         'handleLogin',

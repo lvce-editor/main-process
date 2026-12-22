@@ -91,7 +91,7 @@ test('persists window state before closing the live window', async () => {
   handleWindowClose({ preventDefault })
   await flushClose()
 
-  expect(order).toEqual(['renderer', 'window-state', 'close'])
+  expect(order).toStrictEqual(['renderer', 'window-state', 'close'])
   expect(persistState).toHaveBeenCalledTimes(1)
 })
 

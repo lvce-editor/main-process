@@ -118,15 +118,29 @@ const waitForPendingUtilities = async (): Promise<string[]> => {
 const stopUtilityProfiles = async (): Promise<{ errors: string[]; profiles: { file: string; name: string }[] }> => {
   const errors: string[] = []
   const profiles: { file: string; name: string }[] = []
-  for (const utility of utilities) {
+  const results = await Promise.all(
+    utilities.map(async (utility) => {
+      try {
+        const { profile } = await utility.connection.invoke<{ readonly profile: unknown }>('Profiler.stop')
+        return { profile, utility }
+      } catch (error) {
+        return { error, utility }
+      } finally {
+        utility.connection.close()
+      }
+    }),
+  )
+  for (const result of results) {
+    const { utility } = result
+    if ('error' in result) {
+      errors.push(`${utility.name}: ${result.error}`)
+      continue
+    }
     try {
-      const { profile } = await utility.connection.invoke<{ readonly profile: unknown }>('Profiler.stop')
-      writeFileSync(join(directory, utility.file), JSON.stringify(profile), { flag: 'wx' })
+      writeFileSync(join(directory, utility.file), JSON.stringify(result.profile), { flag: 'wx' })
       profiles.push({ file: utility.file, name: utility.name })
     } catch (error) {
       errors.push(`${utility.name}: ${error}`)
-    } finally {
-      utility.connection.close()
     }
   }
   return { errors, profiles }
