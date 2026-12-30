@@ -64,6 +64,48 @@ test('preserves favicon candidates when they cannot be fetched', async () => {
   }
 })
 
+test('does not forward unfetched http favicon candidates that the renderer CSP blocks', async () => {
+  const favicons = ['http://localhost:5173/vscode-memory-leak-finder/blog/favicon.svg', 'http://localhost:5173/favicon.ico']
+  const fetch = jest.fn<(url: string) => Promise<unknown>>(async () => {
+    throw new Error('Failed to fetch')
+  })
+  const event = {}
+  const webContents = { getURL: () => 'http://localhost:5173/vscode-memory-leak-finder/blog/', session: { fetch } }
+  const networkFetch = jest.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+    throw new Error('Failed to fetch')
+  })
+
+  try {
+    await expect(ElectronBrowserViewEventListenerPageFaviconUpdated.handler(event, favicons, 12, webContents)).resolves.toStrictEqual({
+      messages: [['handlePageFaviconUpdated', []]],
+      result: undefined,
+    })
+  } finally {
+    networkFetch.mockRestore()
+  }
+})
+
+test('keeps https favicon candidates but drops http ones when they cannot be fetched', async () => {
+  const favicons = ['http://localhost:5173/favicon.svg', 'https://example.com/favicon.png']
+  const fetch = jest.fn<(url: string) => Promise<unknown>>(async () => {
+    throw new Error('Failed to fetch')
+  })
+  const event = {}
+  const webContents = { getURL: () => 'https://example.com', session: { fetch } }
+  const networkFetch = jest.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+    throw new Error('Failed to fetch')
+  })
+
+  try {
+    await expect(ElectronBrowserViewEventListenerPageFaviconUpdated.handler(event, favicons, 12, webContents)).resolves.toStrictEqual({
+      messages: [['handlePageFaviconUpdated', ['https://example.com/favicon.png']]],
+      result: undefined,
+    })
+  } finally {
+    networkFetch.mockRestore()
+  }
+})
+
 test('falls back to the network when the session fetch does not settle', async () => {
   jest.useFakeTimers()
   const favicons = ['https://www.reddit.com/favicon.ico']
