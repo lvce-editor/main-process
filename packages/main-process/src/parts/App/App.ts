@@ -15,6 +15,7 @@ import * as HandleSecondInstance from '../HandleSecondInstance/HandleSecondInsta
 import * as HandleWebContentsCreated from '../HandleWebContentsCreated/HandleWebContentsCreated.ts'
 import * as HandleWindowAllClosed from '../HandleWindowAllClosed/HandleWindowAllClosed.ts'
 import * as IsPromptMode from '../IsPromptMode/IsPromptMode.ts'
+import * as LaunchArgs from '../LaunchArgs/LaunchArgs.ts'
 import * as ParseCliArgs from '../ParseCliArgs/ParseCliArgs.ts'
 import * as Performance from '../Performance/Performance.ts'
 import * as PerformanceMarkerType from '../PerformanceMarkerType/PerformanceMarkerType.ts'
@@ -71,7 +72,7 @@ export const hydrate = async (argv: readonly string[]) => {
 
   // TODO tree shake out the .env.DEV check: reading from env variables is expensive
   if (!hasTimedExit && !isPromptMode && !parsedCliArgs.wait && !process.env.DEV && process.stdout.isTTY && !StartupCpuProfile.isEnabled()) {
-    spawn(Process.execPath, argv.slice(1), {
+    spawn(Process.execPath, LaunchArgs.getLaunchArgs(argv), {
       detached: true,
       stdio: 'ignore',
     })

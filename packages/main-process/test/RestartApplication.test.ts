@@ -2,7 +2,8 @@ import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
 import { EventEmitter } from 'node:events'
 
 const app = Object.assign(new EventEmitter(), {
-  getPath: jest.fn(() => '/installed/lvce'),
+  getAppPath: jest.fn(() => process.cwd()),
+  getPath: jest.fn(() => process.execPath),
   quit: jest.fn(),
   relaunch: jest.fn(),
 })
@@ -29,7 +30,7 @@ test('waits for normal window shutdown before scheduling a relaunch', () => {
   jest.runAllTimers()
   expect(app.quit).toHaveBeenCalledTimes(2)
   app.emit('will-quit')
-  expect(app.relaunch).toHaveBeenCalledWith({ args: process.argv.slice(1), execPath: '/installed/lvce' })
+  expect(app.relaunch).toHaveBeenCalledWith({ args: process.argv.slice(1), execPath: process.execPath })
   expect(app.listenerCount('will-quit')).toBe(0)
   expect(app.listenerCount('window-all-closed')).toBe(0)
 })
@@ -52,5 +53,14 @@ test('cancels a pending quit before it runs', () => {
   cancel()
   jest.runAllTimers()
   expect(app.quit).not.toHaveBeenCalled()
+  expect(app.relaunch).not.toHaveBeenCalled()
+})
+
+test('quits without relaunching an application that was moved by an update', () => {
+  app.getAppPath.mockReturnValueOnce('/missing/lvce/app')
+  restart()
+  jest.runAllTimers()
+  app.emit('will-quit')
+  expect(app.quit).toHaveBeenCalledTimes(1)
   expect(app.relaunch).not.toHaveBeenCalled()
 })

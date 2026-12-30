@@ -1,9 +1,10 @@
-import { app, BrowserWindow, protocol } from 'electron'
+import { app, BrowserWindow, dialog, protocol } from 'electron'
 import assert from 'node:assert/strict'
 import { existsSync, writeFileSync } from 'node:fs'
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { commandMapRef } from '../../packages/main-process/src/parts/CommandMapRef/CommandMapRef.ts'
+import { handleSecondInstance } from '../../packages/main-process/src/parts/HandleSecondInstance/HandleSecondInstance.ts'
 import { handleWindowAllClosed } from '../../packages/main-process/src/parts/HandleWindowAllClosed/HandleWindowAllClosed.ts'
 import { createElectronSession } from '../../packages/main-process/src/parts/CreateElectronSession/CreateElectronSession.ts'
 import { createWindowCloseHandler } from '../../packages/main-process/src/parts/CreateWindowCloseHandler/CreateWindowCloseHandler.ts'
@@ -130,6 +131,33 @@ const main = async (): Promise<void> => {
   if (mode === 'updated-close') {
     app.once('will-quit', () => writeFileSync(join(root, 'success'), 'updated package closed without importing obsolete shared-process modules'))
     window.close()
+    return
+  }
+
+  if (mode === 'updated-second-launch' || mode === 'moved-second-launch') {
+    const isMoved = mode === 'moved-second-launch'
+    if (isMoved) {
+      await rm(join(root, 'config.json'))
+      await rm(join(root, 'static'), { recursive: true })
+      app.getAppPath = () => join(root, 'moved')
+    }
+    const prompts: string[] = []
+    let response = 1
+    dialog.showMessageBox = async (options) => {
+      prompts.push((options as Electron.MessageBoxOptions).buttons?.[0] || '')
+      return { checkboxChecked: false, response }
+    }
+    const label = isMoved ? 'Quit' : 'Restart'
+    await handleSecondInstance({}, [], root, process.argv.slice(0, 2))
+    assert.deepEqual(prompts, [label])
+    assert.equal(BrowserWindow.getAllWindows().length, 1, 'an outdated process must not open a window without its files')
+    assert.equal(window.isDestroyed(), false, 'cancel preserves the live editor')
+    app.once('will-quit', () => {
+      writeFileSync(isMoved ? join(root, 'success') : marker, 'moved application quit after confirmation')
+    })
+    response = 0
+    await handleSecondInstance({}, [], root, process.argv.slice(0, 2))
+    assert.deepEqual(prompts, [label, label])
     return
   }
 
