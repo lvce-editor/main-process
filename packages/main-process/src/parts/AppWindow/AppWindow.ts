@@ -11,6 +11,7 @@ import * as ErrorHandling from '../ErrorHandling/ErrorHandling.ts'
 import * as IsPromptMode from '../IsPromptMode/IsPromptMode.ts'
 import * as LifeCycle from '../LifeCycle/LifeCycle.ts'
 import * as Logger from '../Logger/Logger.ts'
+import * as OutdatedPackage from '../OutdatedPackage/OutdatedPackage.ts'
 import * as Performance from '../Performance/Performance.ts'
 import * as PerformanceMarkerType from '../PerformanceMarkerType/PerformanceMarkerType.ts'
 import * as RestartApplication from '../RestartApplication/RestartApplication.ts'
@@ -58,6 +59,9 @@ const addDevDiagnostics = (window) => {
 
 // TODO avoid mixing BrowserWindow, childprocess and various lifecycle methods in one file -> separate concerns
 export const createAppWindow = async (windowOptions, parsedArgs, workingDirectory, titleBarItems, url) => {
+  if (await OutdatedPackage.handleOutdatedPackage()) {
+    return
+  }
   const session = Session.get()
   const promptMode = IsPromptMode.isPromptMode(parsedArgs)
   const savedWindowState = promptMode || StartupCpuProfile.isEnabled() ? undefined : await WindowState.readWindowState()

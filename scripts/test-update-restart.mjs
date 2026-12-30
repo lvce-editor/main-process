@@ -44,7 +44,15 @@ try {
       banner: { js: `// ${generation} package generation` },
     })
   }
-  for (const mode of ['restart', 'updated-close', 'normal-close', 'startup-close', 'preload-failure']) {
+  for (const mode of [
+    'restart',
+    'updated-second-launch',
+    'moved-second-launch',
+    'updated-close',
+    'normal-close',
+    'startup-close',
+    'preload-failure',
+  ]) {
     const root = join(directory, mode)
     await mkdir(join(root, 'static', 'old'), { recursive: true })
     await writeFile(

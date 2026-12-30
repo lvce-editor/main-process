@@ -1,5 +1,6 @@
 import * as Cli from '../Cli/Cli.ts'
 import * as HandleElectronReady from '../HandleElectronReady/HandleElectronReady.ts'
+import * as OutdatedPackage from '../OutdatedPackage/OutdatedPackage.ts'
 import * as ParseCliArgs from '../ParseCliArgs/ParseCliArgs.ts'
 import * as ReuseAppWindow from '../ReuseAppWindow/ReuseAppWindow.ts'
 
@@ -16,6 +17,9 @@ export const handleSecondInstance = async (
     return
   }
   if (!parsedArgs.reuse && (await ReuseAppWindow.openFileInAppWindow(parsedArgs, workingDirectory))) {
+    return
+  }
+  if (await OutdatedPackage.handleOutdatedPackage()) {
     return
   }
   await HandleElectronReady.handleReady(parsedArgs, workingDirectory)

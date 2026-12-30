@@ -7,6 +7,7 @@ jest.unstable_mockModule('electron', () => {
     },
     ApplicationMenu: class {},
     BrowserWindow: class {},
+    dialog: {},
     ipcMain: {},
     Menu: class {},
     MessageChannelMain: class {},

@@ -1,4 +1,6 @@
 import { app } from 'electron'
+import { existsSync } from 'node:fs'
+import * as LaunchArgs from '../LaunchArgs/LaunchArgs.ts'
 
 let pending = false
 
@@ -6,9 +8,17 @@ const resumeQuit = (): void => {
   setImmediate(() => app.quit())
 }
 
+// An update can move the application, for example when a distribution changes its package layout.
+export const canRelaunch = (): boolean => {
+  return existsSync(app.getPath('exe')) && existsSync(app.getAppPath())
+}
+
 const relaunch = (): void => {
   cancel()
-  app.relaunch({ args: process.argv.slice(1), execPath: app.getPath('exe') })
+  if (!canRelaunch()) {
+    return
+  }
+  app.relaunch({ args: [...LaunchArgs.getLaunchArgs(process.argv)], execPath: app.getPath('exe') })
 }
 
 export const cancel = (): void => {

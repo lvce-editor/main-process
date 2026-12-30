@@ -9,6 +9,10 @@ jest.unstable_mockModule('../src/parts/HandleElectronReady/HandleElectronReady.t
   handleReady: jest.fn(),
 }))
 
+jest.unstable_mockModule('../src/parts/OutdatedPackage/OutdatedPackage.ts', () => ({
+  handleOutdatedPackage: jest.fn(() => false),
+}))
+
 jest.unstable_mockModule('../src/parts/ParseCliArgs/ParseCliArgs.ts', () => ({
   parseCliArgs: jest.fn(() => ({ _: ['/workspace'] })),
 }))
@@ -20,6 +24,7 @@ jest.unstable_mockModule('../src/parts/ReuseAppWindow/ReuseAppWindow.ts', () => 
 
 const HandleSecondInstance = await import('../src/parts/HandleSecondInstance/HandleSecondInstance.ts')
 const HandleElectronReady = await import('../src/parts/HandleElectronReady/HandleElectronReady.ts')
+const OutdatedPackage = await import('../src/parts/OutdatedPackage/OutdatedPackage.ts')
 const ParseCliArgs = await import('../src/parts/ParseCliArgs/ParseCliArgs.ts')
 const ReuseAppWindow = await import('../src/parts/ReuseAppWindow/ReuseAppWindow.ts')
 
@@ -61,4 +66,14 @@ test('handleSecondInstance starts normally when no existing window can open a fi
   await HandleSecondInstance.handleSecondInstance({}, [], '/home/test', ['/usr/bin/lvce', '/workspace/file.txt'])
 
   expect(HandleElectronReady.handleReady).toHaveBeenCalledWith({ _: ['/workspace/file.txt'] }, '/home/test')
+})
+
+test('handleSecondInstance does not open a window from an outdated package', async () => {
+  jest.mocked(ParseCliArgs.parseCliArgs).mockReturnValue({ _: [] })
+  jest.mocked(ReuseAppWindow.openFileInAppWindow).mockResolvedValue(false)
+  jest.mocked(OutdatedPackage.handleOutdatedPackage).mockResolvedValueOnce(true)
+
+  await HandleSecondInstance.handleSecondInstance({}, [], '/home/test', ['/usr/bin/lvce'])
+
+  expect(HandleElectronReady.handleReady).not.toHaveBeenCalled()
 })

@@ -19,6 +19,10 @@ const createConfig = (): ParsedConfig => {
   return parsedConfig
 }
 
+export const getLoadedConfig = (): ParsedConfig | undefined => {
+  return config
+}
+
 export const getOrCreateConfig = (): ParsedConfig => {
   if (!config) {
     config = createConfig()
