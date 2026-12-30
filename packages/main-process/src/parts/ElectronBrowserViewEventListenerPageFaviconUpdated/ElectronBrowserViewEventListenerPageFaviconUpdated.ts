@@ -71,6 +71,9 @@ const resolveWithTimeout = async (fetcher, favicons: readonly string[]): Promise
   }
 }
 
+// The workbench CSP allows only https: and data: image sources, so unfetched plain http candidates would be blocked.
+const isRendererLoadableFavicon = (favicon: string): boolean => favicon.startsWith('https://') || favicon.startsWith('data:')
+
 const resolveFavicon = async (webContents, favicons: readonly string[]): Promise<readonly (string | FaviconData)[]> => {
   const dataUrl = favicons.find((favicon) => favicon.startsWith('data:'))
   if (dataUrl) {
@@ -82,7 +85,7 @@ const resolveFavicon = async (webContents, favicons: readonly string[]): Promise
     return [sessionFavicon]
   }
   const networkFavicons = await resolveNetworkFavicon(favicons)
-  return networkFavicons.length > 0 ? networkFavicons : favicons
+  return networkFavicons.length > 0 ? networkFavicons : favicons.filter(isRendererLoadableFavicon)
 }
 
 export const resolveNetworkFavicon = async (favicons: readonly string[]): Promise<readonly (string | FaviconData)[]> => {
